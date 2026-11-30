@@ -1,15 +1,15 @@
 'use client';
 
-// Payments: one store's payments section, in the AnalyticsPage frame.
-// I1 shows the raw answer; the section's components replace it (I2, I3).
+// Payments: how the period's bills were paid.
+// The frame is AnalyticsPage; the section is the shared component (the admin renders the same one).
 
+import { PaymentsSection } from '@/components/analytics/sections/payments';
 import { AnalyticsPage } from '@/components/frame/analytics-page';
-import { RawAnswer } from '@/components/frame/raw-answer';
 
 export default function PaymentsPage() {
   return (
     <AnalyticsPage title="Payments" section="payments">
-      {(answer) => <RawAnswer title="Payments" answer={answer} />}
+      {(answer) => <PaymentsSection answer={answer} title="Payments" />}
     </AnalyticsPage>
   );
 }

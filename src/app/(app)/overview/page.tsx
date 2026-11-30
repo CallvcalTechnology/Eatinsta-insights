@@ -1,15 +1,15 @@
 'use client';
 
-// Overview: one store's overview section, in the AnalyticsPage frame.
-// I1 shows the raw answer; the section's components replace it (I2, I3).
+// Overview: one store's sales for the period against the period before.
+// The frame is AnalyticsPage; the section is the shared component (the admin renders the same one).
 
+import { OverviewSection } from '@/components/analytics/sections/overview';
 import { AnalyticsPage } from '@/components/frame/analytics-page';
-import { RawAnswer } from '@/components/frame/raw-answer';
 
 export default function OverviewPage() {
   return (
     <AnalyticsPage title="Overview" section="overview">
-      {(answer) => <RawAnswer title="Overview" answer={answer} />}
+      {(answer) => <OverviewSection answer={answer} />}
     </AnalyticsPage>
   );
 }

@@ -1,15 +1,15 @@
 'use client';
 
-// Items: one store's items section, in the AnalyticsPage frame.
-// I1 shows the raw answer; the section's components replace it (I2, I3).
+// Items: what sold, by item and by category.
+// The frame is AnalyticsPage; the section is the shared component (the admin renders the same one).
 
+import { ItemsSection } from '@/components/analytics/sections/items';
 import { AnalyticsPage } from '@/components/frame/analytics-page';
-import { RawAnswer } from '@/components/frame/raw-answer';
 
 export default function ItemsPage() {
   return (
     <AnalyticsPage title="Items" section="items">
-      {(answer) => <RawAnswer title="Items" answer={answer} />}
+      {(answer) => <ItemsSection answer={answer} title="Items" />}
     </AnalyticsPage>
   );
 }

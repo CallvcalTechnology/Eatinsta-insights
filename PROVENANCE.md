@@ -24,6 +24,7 @@ changed for Insights says `changed for Insights; keep the rest in step.`
 | `.gitignore` | eatinsta-pos-admin `8e87bcb` (`.gitignore`) | unchanged |
 | `src/app/favicon.ico` | eatinsta-pos-admin `8e87bcb` (= pos-business) | unchanged |
 | `package.json` | pos-business `a0c0b8c` | changed: `name` `eatinsta-insights`, `dev` on `:3320`, `start` on `:3321`, the description; 11 packages no file imports removed with `npm uninstall` |
+| `test/fixtures/sales-cases.json` | pos-backend `bda66dd` (`contract/sales-cases.json`, B2) | verbatim; the section tests render its `sections` |
 | `package-lock.json` | pos-business `a0c0b8c` | `npm uninstall` only: 41 packages removed, 0 changed, 0 added (the I1 report has the list) |
 
 ## Every copied file
