@@ -1,15 +1,15 @@
 'use client';
 
-// Staff: one store's staff section, in the AnalyticsPage frame.
-// I1 shows the raw answer; the section's components replace it (I2, I3).
+// Staff: who billed and who served.
+// The frame is AnalyticsPage; the section is the shared component (the admin renders the same one).
 
+import { StaffSection } from '@/components/analytics/sections/staff';
 import { AnalyticsPage } from '@/components/frame/analytics-page';
-import { RawAnswer } from '@/components/frame/raw-answer';
 
 export default function StaffPage() {
   return (
     <AnalyticsPage title="Staff" section="staff">
-      {(answer) => <RawAnswer title="Staff" answer={answer} />}
+      {(answer) => <StaffSection answer={answer} />}
     </AnalyticsPage>
   );
 }

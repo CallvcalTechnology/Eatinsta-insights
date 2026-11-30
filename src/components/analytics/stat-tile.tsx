@@ -59,7 +59,13 @@ export function StatTile({
   );
 }
 
-/** The tiles' row: one column on a phone, two on a tablet, four on a laptop. */
-export function StatRow({ children }: { children: React.ReactNode }) {
-  return <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{children}</div>;
+const ROW_COLUMNS = {
+  3: 'grid gap-4 sm:grid-cols-3',
+  4: 'grid gap-4 sm:grid-cols-2 xl:grid-cols-4',
+  5: 'grid gap-4 sm:grid-cols-2 xl:grid-cols-5',
+} as const;
+
+/** The tiles' row: one column on a phone, then as many as there are tiles (up to five) on a laptop. */
+export function StatRow({ columns = 4, children }: { columns?: 3 | 4 | 5; children: React.ReactNode }) {
+  return <div className={ROW_COLUMNS[columns]}>{children}</div>;
 }

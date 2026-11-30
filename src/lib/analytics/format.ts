@@ -180,3 +180,14 @@ export function hourLabel(clockHour: number): string {
 export function plural(n: number, one: string, many: string): string {
   return `${count(n)} ${n === 1 ? one : many}`;
 }
+
+/** "5%", "2.5%", "18%" from a rate in thousandths of a percent (5000, 2500, 18000). */
+export function rateThousandths(thousandths: number): string {
+  const v = exact(thousandths);
+  if (v === null) return '—';
+  const neg = v < N0;
+  const abs = neg ? -v : v;
+  const frac = (abs % N1000).toString().padStart(3, '0').replace(/0+$/, '');
+  return `${neg ? MINUS : ''}${groupIndian((abs / N1000).toString())}${frac ? `.${frac}` : ''}%`;
+}
+

@@ -1,15 +1,15 @@
 'use client';
 
-// Orders: one store's orders section, in the AnalyticsPage frame.
-// I1 shows the raw answer; the section's components replace it (I2, I3).
+// Orders: how the period's bills were ordered.
+// The frame is AnalyticsPage; the section is the shared component (the admin renders the same one).
 
+import { OrdersSection } from '@/components/analytics/sections/orders';
 import { AnalyticsPage } from '@/components/frame/analytics-page';
-import { RawAnswer } from '@/components/frame/raw-answer';
 
 export default function OrdersPage() {
   return (
     <AnalyticsPage title="Orders" section="orders">
-      {(answer) => <RawAnswer title="Orders" answer={answer} />}
+      {(answer) => <OrdersSection answer={answer} />}
     </AnalyticsPage>
   );
 }
