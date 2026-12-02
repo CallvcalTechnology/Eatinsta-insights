@@ -13,7 +13,7 @@ import { EmptyState } from '@/components/ui/states';
 
 export const NO_STORE_TITLE = 'No store is linked to this account yet';
 export const NO_STORE_DESCRIPTION =
-  "In the Eatinsta app, verify your number with this account (Account › Eatinsta activation). Your store's sales appear here after the phone is online.";
+  "In the Eatinsta app, verify this Google account (Account › Eatinsta activation). Your store's sales appear here after the phone is online.";
 
 export function NoRestaurant({ title }: { title: string }) {
   return (

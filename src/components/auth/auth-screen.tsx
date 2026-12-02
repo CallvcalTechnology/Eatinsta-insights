@@ -3,15 +3,18 @@
 'use client';
 
 /**
- * Insights' sign-in screen (EATINSTA_M2A_INSIGHTS_PLAN, I1): pos-business's
- * one auth card, sign-in only (M2a-R30). The owner signs in with the number or
- * the Google account they verified in the Eatinsta app:
+ * Insights' sign-in screen: pos-business's one auth card, with Google as the
+ * only way in (EATINSTA_O2_GOOGLE_ONLY_PLAN, G3; O2-R1) and sign-in only
+ * (M2a-R30). The owner signs in with the Google account they verified in the
+ * Eatinsta app:
  *
- * - the mobile code first, then "Continue with Google";
- * - no email and password panel, so no method tabs (there is one method and a
- *   button under it), no `/signup` route, no sign-up link and no name step;
- * - a number, or a Google account, with no Eatinsta account is told to verify
- *   in the app, and nothing is created (Google sends `signInOnly: true`).
+ * - one button and nothing else. There is no one-time code, no email and
+ *   password, so no method tabs, no `/signup` route, no sign-up link and no
+ *   name step;
+ * - a Google account with no Eatinsta account is told to verify in the app, and
+ *   nothing is created (`signInOnly: true`, O2-R7);
+ * - with no client id configured the card says so rather than showing a button
+ *   with nothing behind it (`GoogleButton`, which owns that line too).
  *
  * A sign-in answer for someone with several workspaces carries no access
  * token; `startSession` picks the first before anything else, and the store
@@ -28,19 +31,15 @@
 
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Loader2, UtensilsCrossed } from 'lucide-react';
-import { ApiError, safeNextPath, startSession } from '@/lib/api/client';
+import { UtensilsCrossed } from 'lucide-react';
+import { safeNextPath, startSession } from '@/lib/api/client';
 import type { Tokens } from '@/lib/api/types';
-import { cn } from '@/lib/utils';
-import { GOOGLE_CLIENT_ID, GoogleButton } from './google-button';
-import { MobileOtpPanel } from './mobile-otp-panel';
-
-/** Kept as pos-business's type because its copied panels take it; Insights only ever passes 'signin'. */
-export type AuthMode = 'signin' | 'signup';
+import { describeError } from '@/lib/describe-error';
+import { GoogleButton } from './google-button';
 
 export const COPY = {
   heading: 'Eatinsta Insights',
-  sub: 'Sign in with the number or Google account you verified in the Eatinsta app',
+  sub: 'Sign in with the Google account you verified in the Eatinsta app',
 } as const;
 
 /* ── shared primitives ───────────────────────────────────────────────────── */
@@ -55,77 +54,19 @@ export function AuthAlert({ children }: { children?: React.ReactNode }) {
   );
 }
 
-/** The 46px primary button, glow and all — identical on every step. */
-export function PrimaryButton({
-  busy,
-  children,
-  className,
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean }) {
-  return (
-    <button
-      {...props}
-      className={cn(
-        'mt-1 flex h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-primary text-[14px] font-[700] text-primary-fg',
-        'shadow-[0_3px_16px_rgb(var(--btn-glow)/0.30)] transition-all duration-200',
-        'hover:scale-[1.01] hover:bg-primary-hover hover:shadow-[0_5px_24px_rgb(var(--btn-glow)/0.45)]',
-        'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 disabled:hover:shadow-[0_3px_16px_rgb(var(--btn-glow)/0.30)]',
-        className,
-      )}
-    >
-      {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-      {children}
-    </button>
-  );
-}
-
-/** A quiet line under a field — the SMS note, the dev code. */
-export function AuthHint({ id, children, mono }: { id?: string; children: React.ReactNode; mono?: boolean }) {
-  return (
-    <p id={id} className={cn('px-1 text-[12px] text-fg-subtle', mono && 'font-mono')}>
-      {children}
-    </p>
-  );
-}
-
-export interface ApiErrorParts {
-  /** Field name → the server's own sentence for it. */
-  fields: Record<string, string>;
-  /** The sentence to show above the button, or null when a field claimed it. */
-  message: string | null;
-}
-
-/**
- * Split an error into "what to put on which field" and "what to say out loud".
- *
- * The server's own words win wherever it sent any: `/otp/verify` already counts
- * the remaining tries into its message ("that code is not right — 2 tries
- * left") and `/otp/start`'s rate limit already says to wait. Replacing those
- * with house copy throws the only useful part away.
- */
-export function apiErrorParts(err: unknown, fallback: string): ApiErrorParts {
-  if (!(err instanceof ApiError)) return { fields: {}, message: fallback };
-  const fields = err.fieldErrors();
-  // A 400 or 409 that blames exactly one field puts its message in
-  // `details.field` + `message`, not in the `details.fields` map.
-  const named = err.conflictField;
-  if (named && !fields[named] && err.serverMessage) fields[named] = err.serverMessage;
-  return {
-    fields,
-    message: Object.keys(fields).length > 0 ? null : (err.serverMessage ?? fallback),
-  };
-}
-
 /**
  * Where a visitor lands once they have a session: the gated page they were
  * bounced off (`?next=`, sanitised), else /overview. Insights has no
- * onboarding, so `kind` changes nothing.
+ * onboarding, so there is one landing for every sign-in.
  *
  * The session is stored first (`startSession`, which may pick a workspace with
- * one refresh). If that fails, `onError` gets the sentence to show and the
- * visitor stays here.
+ * one refusal or one refresh). If that fails, `onError` gets the sentence to
+ * show and the visitor stays here. `describeError` is what turns the failure
+ * into that sentence: a refusal (no workspace) says why in the server's own
+ * words, and a 5xx never shows the server's text (the websites' security
+ * review, finding 8).
  */
-export type FinishAuth = (tokens: Tokens, kind: AuthMode) => void;
+export type FinishAuth = (tokens: Tokens) => void;
 
 export function useFinishAuth(onError: (message: string) => void): FinishAuth {
   const router = useRouter();
@@ -135,16 +76,9 @@ export function useFinishAuth(onError: (message: string) => void): FinishAuth {
 
   return React.useCallback(
     (tokens: Tokens) => {
-      const fallback = 'Could not sign in. Please try again.';
       startSession(tokens).then(
         () => router.replace(next),
-        (err: unknown) =>
-          // A refusal (no workspace) says why in its own words.
-          onError(
-            err instanceof ApiError && err.code === 'FORBIDDEN'
-              ? err.message
-              : (apiErrorParts(err, fallback).message ?? fallback),
-          ),
+        (err: unknown) => onError(describeError(err, 'Could not sign in. Please try again.')),
       );
     },
     [router, next, onError],
@@ -154,12 +88,11 @@ export function useFinishAuth(onError: (message: string) => void): FinishAuth {
 /* ── the card ────────────────────────────────────────────────────────────── */
 
 function AuthCard() {
-  const mode: AuthMode = 'signin';
   /** A session that could not be started after the server said yes (see useFinishAuth). */
   const [sessionError, setSessionError] = React.useState<string | null>(null);
-  // Called HERE, not in each panel: `useSearchParams` is what marks this
+  // Called HERE, not in the button: `useSearchParams` is what marks this
   // subtree dynamic, and the prerendered shell stops at the component that
-  // calls it, so the card arrives complete rather than with a hole for the form.
+  // calls it, so the card arrives complete rather than with a hole in it.
   const finish = useFinishAuth(setSessionError);
 
   return (
@@ -173,25 +106,12 @@ function AuthCard() {
       <h1 className="mb-1 text-center text-[28px] font-[800] leading-tight tracking-[-1px] text-fg">{COPY.heading}</h1>
       <p className="mb-6 text-center text-[14px] text-fg-muted">{COPY.sub}</p>
 
-      <MobileOtpPanel finish={finish} />
+      <GoogleButton finish={finish} />
 
       {sessionError ? (
         <div className="mt-4">
           <AuthAlert>{sessionError}</AuthAlert>
         </div>
-      ) : null}
-
-      {/* Only when a client id is configured. A Google button with nothing
-          behind it looks live, does nothing at all, and reads as a broken app. */}
-      {GOOGLE_CLIENT_ID ? (
-        <>
-          <div className="my-4 flex items-center gap-3">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-[11px] font-[500] text-fg-subtle">or continue with</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-          <GoogleButton mode={mode} finish={finish} />
-        </>
       ) : null}
     </div>
   );

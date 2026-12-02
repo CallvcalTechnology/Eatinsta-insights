@@ -7,22 +7,16 @@ import type {
   GoogleSignInRequest,
   GoogleSignInResult,
   InsightsRestaurantList,
-  OtpStartRequest,
-  OtpStartResult,
-  OtpVerifyRequest,
-  OtpVerifyResult,
   Period,
   Section,
   SectionAnswer,
 } from './types';
 
-// ── auth: sign-in only (M2a-R30) ──
+// ── auth: Google only (O2-R1), sign-in only (M2a-R30) ──
 //
-// There is no `signup` and no `phoneSignup` here (m4): Insights never makes an
-// account. A number or a Google account with no Eatinsta account is told to
-// verify in the app; `/v1/auth/signup*` is never called from this site. There
-// is no email and password sign-in either: the owner verified a number or a
-// Google account in the app, and that is what signs in here.
+// Google is the one way in. There is no one-time code, no email and password
+// and no sign-up call of any kind (m4): Insights never makes an account. A
+// Google account with no Eatinsta account is told to verify in the app (O2-R7).
 
 /** Every pre-auth call is `anonymous: true`: there is no token to send, and a
  *  401 from one of these must not trigger the refresh-then-sign-out dance. */
@@ -30,8 +24,6 @@ const anon = <T>(path: string, body: unknown) => request<T>(path, { method: 'POS
 
 export const authApi = {
   logout: () => api.post<{ loggedOut: boolean }>('/v1/auth/logout'),
-  otpStart: (body: OtpStartRequest) => anon<OtpStartResult>('/v1/auth/otp/start', body),
-  otpVerify: (body: OtpVerifyRequest) => anon<OtpVerifyResult>('/v1/auth/otp/verify', body),
   /**
    * Google, sign-in only (decision (d), [F11]). `signInOnly: true` always: a
    * Google account with no Eatinsta account gets 404 NO_ACCOUNT and nothing is

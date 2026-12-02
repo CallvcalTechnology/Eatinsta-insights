@@ -17,6 +17,11 @@ changed for Insights says `changed for Insights; keep the rest in step.` The
 sha records the commit a file was copied FROM; it is not what the check below
 compares against.
 
+The one-time-code panel, its code boxes, its live challenge and the resend
+countdown were copies too, until O2 made Google the only way in
+(EATINSTA_O2_GOOGLE_ONLY_PLAN, G3): they are deleted here, and the admin
+deleted its own in the same change.
+
 **`scripts/copies-from-eatinsta-pos-admin.tsv` is the list of every copy**, and
 `scripts/check-admin-copies.sh` is run by `npm test` (`npm run copies`). It
 proves each copy exists, carries its provenance line, and — for a copy that was
@@ -58,9 +63,6 @@ the file is Insights' own now and the admin copies it FROM here, with
 | `src/app/providers.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/components/auth/auth-screen.tsx` | eatinsta-pos-admin `8e87bcb` | changed |
 | `src/components/auth/google-button.tsx` | eatinsta-pos-admin `8e87bcb` | changed |
-| `src/components/auth/live-challenge.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
-| `src/components/auth/mobile-otp-panel.tsx` | eatinsta-pos-admin `8e87bcb` | changed |
-| `src/components/auth/otp-boxes.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/components/auth/require-auth.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/components/frame/detail-page.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/components/shell/page-shell.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
@@ -92,7 +94,6 @@ the file is Insights' own now and the admin copies it FROM here, with
 | `src/lib/describe-error.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `test/describe-error.test.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `test/security-headers.test.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
-| `src/lib/hooks/countdown.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/lib/hooks/debounce.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/lib/security-headers.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/lib/utils.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |

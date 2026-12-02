@@ -463,7 +463,7 @@ export const api = {
 // ── turning a sign-in answer into a session ────────────────────────────────
 
 /** What an account with no workspace at all is told at sign-in. */
-export const NO_STORE_FOR_ACCOUNT = 'No store is linked to this account yet. Verify your number in the Eatinsta app first.';
+export const NO_STORE_FOR_ACCOUNT = 'No store is linked to this account yet. Verify this Google account in the Eatinsta app first.';
 
 /**
  * Store a session from what a sign-in answered, picking a workspace first when

@@ -10,9 +10,6 @@ changed	src/app/login/page.tsx	src/app/login/page.tsx
 line	src/app/providers.tsx	src/app/providers.tsx
 changed	src/components/auth/auth-screen.tsx	src/components/auth/auth-screen.tsx
 changed	src/components/auth/google-button.tsx	src/components/auth/google-button.tsx
-line	src/components/auth/live-challenge.ts	src/components/auth/live-challenge.ts
-changed	src/components/auth/mobile-otp-panel.tsx	src/components/auth/mobile-otp-panel.tsx
-line	src/components/auth/otp-boxes.tsx	src/components/auth/otp-boxes.tsx
 line	src/components/auth/require-auth.tsx	src/components/auth/require-auth.tsx
 line	src/components/frame/detail-page.tsx	src/components/frame/detail-page.tsx
 line	src/components/shell/page-shell.tsx	src/components/shell/page-shell.tsx
@@ -40,7 +37,6 @@ changed	src/lib/api/client.ts	src/lib/api/client.ts
 changed	src/lib/api/endpoints.ts	src/lib/api/endpoints.ts
 changed	src/lib/api/types.ts	src/lib/api/types.ts
 line	src/lib/describe-error.ts	src/lib/describe-error.ts
-line	src/lib/hooks/countdown.ts	src/lib/hooks/countdown.ts
 line	src/lib/hooks/debounce.ts	src/lib/hooks/debounce.ts
 line	src/lib/security-headers.ts	src/lib/security-headers.ts
 line	src/lib/utils.ts	src/lib/utils.ts

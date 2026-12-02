@@ -144,7 +144,7 @@ describe('the store picker', () => {
     expect(await screen.findByText('No store is linked to this account yet')).toBeInTheDocument();
     expect(
       screen.getByText(
-        "In the Eatinsta app, verify your number with this account (Account › Eatinsta activation). Your store's sales appear here after the phone is online.",
+        "In the Eatinsta app, verify this Google account (Account › Eatinsta activation). Your store's sales appear here after the phone is online.",
       ),
     ).toBeInTheDocument();
     expect(sectionCalls(api.calls)).toHaveLength(0);

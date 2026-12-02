@@ -3,39 +3,45 @@
 'use client';
 
 /**
- * "Continue with Google", via Google Identity Services.
+ * "Continue with Google", via Google Identity Services — the only way in
+ * (EATINSTA_O2_GOOGLE_ONLY_PLAN, G3; O2-R1).
  *
  * Insights' change (EATINSTA_M2A_INSIGHTS_PLAN, I1, decision (d), [F11]):
  * sign-in only. The exchange is `authApi.google`, which always sends
  * `signInOnly: true`, so the server never creates an account here. A Google
  * account with no Eatinsta account answers 404 NO_ACCOUNT, and this button
- * says so in the same words as for a number. With no email panel on this
- * site, the fallback line names the mobile number only.
+ * says so plainly (O2-R7).
  *
- * It renders ONLY when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is set — the caller
- * checks `GOOGLE_CLIENT_ID` so the "or continue with" divider disappears with
- * it. A sign-in button with nothing behind it is the reference app's Apple and
- * Passkey buttons: they look live, have no handler at all, and read as a
- * broken app.
+ * With no `NEXT_PUBLIC_GOOGLE_CLIENT_ID` it renders the line saying so instead
+ * of a button: Google is the only way in, so an unset client id is a site with
+ * no sign-in at all, and saying that beats a button that looks live and does
+ * nothing — the reference app's Apple and Passkey buttons. The store is selling
+ * in the Eatinsta app either way (the plan's global constraints), which is what
+ * the line says.
  *
  * A rejected exchange lands in this component's error row and the button
- * goes back to being pressable —
- * deliberately NOT a success toast, which is the reference app's worst auth
- * bug: a first-time Google user is told they are signed in, shown an overlay,
- * and then bounced back to /login, because no account was ever created.
+ * goes back to being pressable — deliberately NOT a success toast, which is the
+ * reference app's worst auth bug: a first-time Google user is told they are
+ * signed in, shown an overlay, and then bounced back to /login, because no
+ * account was ever created.
  */
 
 import * as React from 'react';
 import { ApiError } from '@/lib/api/client';
 import { authApi } from '@/lib/api/endpoints';
+import { Notice } from '@/components/analytics/notice';
 import { describeError } from '@/lib/describe-error';
-import { AuthAlert, type AuthMode, type FinishAuth } from './auth-screen';
+import { AuthAlert, type FinishAuth } from './auth-screen';
 
-/** What a Google account with no Eatinsta account is told (decision (d)). */
+/** What a Google account with no Eatinsta account is told (decision (d), O2-R7). */
 export const NO_ACCOUNT_FOR_GOOGLE = 'No Eatinsta account for this Google account. Verify in the Eatinsta app first.';
 
 /** Inlined at build time by Next, so an unset variable is an empty string. */
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
+/** What the card says when no Google client is configured for this site. */
+export const NO_GOOGLE_CLIENT =
+  'Google sign-in is not set up on this site yet, so there is no way to sign in. Your store keeps billing in the Eatinsta app meanwhile.';
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
 
@@ -80,7 +86,7 @@ function loadGis(): Promise<void> {
 
 type Phase = 'loading' | 'ready' | 'unavailable';
 
-export function GoogleButton({ mode, finish }: { mode: AuthMode; finish: FinishAuth }) {
+export function GoogleButton({ finish }: { finish: FinishAuth }) {
   const container = React.useRef<HTMLDivElement | null>(null);
   // 'loading' from the initial value, not from an effect: setting it as the
   // effect runs is exactly what `react-hooks/set-state-in-effect` forbids.
@@ -97,7 +103,7 @@ export function GoogleButton({ mode, finish }: { mode: AuthMode; finish: FinishA
         const result = await authApi.google(credential);
         // signInOnly: the server never makes an account here, so this is
         // always an existing account signing in.
-        finish(result, mode);
+        finish(result);
       } catch (err) {
         // Our own words for anything but a 4xx: a non-production pos-backend
         // sends the exception's own text for a 5xx (the websites' security
@@ -108,7 +114,7 @@ export function GoogleButton({ mode, finish }: { mode: AuthMode; finish: FinishA
         setBusy(false);
       }
     },
-    [finish, mode],
+    [finish],
   );
 
   const exchangeRef = React.useRef(exchange);
@@ -137,7 +143,7 @@ export function GoogleButton({ mode, finish }: { mode: AuthMode; finish: FinishA
           type: 'standard',
           theme: 'outline',
           size: 'large',
-          text: mode === 'signup' ? 'signup_with' : 'continue_with',
+          text: 'continue_with',
           shape: 'rectangular',
           logo_alignment: 'center',
           // GIS needs a pixel width; the card's content box is 356px wide.
@@ -148,15 +154,16 @@ export function GoogleButton({ mode, finish }: { mode: AuthMode; finish: FinishA
       .catch(() => {
         if (cancelled) return;
         setPhase('unavailable');
-        setError('Could not load Google sign-in. Use your mobile number instead.');
+        // There is nothing else to offer, so this says what to do instead.
+        setError('Could not load Google sign-in. Check the connection and reload the page.');
       });
 
     return () => {
       cancelled = true;
     };
-  }, [mode]);
+  }, []);
 
-  if (!GOOGLE_CLIENT_ID) return null;
+  if (!GOOGLE_CLIENT_ID) return <Notice>{NO_GOOGLE_CLIENT}</Notice>;
 
   return (
     <div className="flex flex-col gap-2">

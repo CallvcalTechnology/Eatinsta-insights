@@ -1,11 +1,11 @@
-// Sign-in only (M2a-R30): a mobile code and Google, no email, no password, no
-// sign-up; a number or a Google account with no Eatinsta account is told to
-// verify in the app, and nothing is ever created. Behind sign-in, the gate.
+// Google is the only way in (EATINSTA_O2_GOOGLE_ONLY_PLAN, G3; O2-R1), sign-in
+// only (M2a-R30): no one-time code, no email, no password, no sign-up. A Google
+// account with no Eatinsta account is told to verify in the app and nothing is
+// created (O2-R7). Behind sign-in, the gate.
 
 import * as React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from './utils';
 
 // The Google button renders only with a client ID, which Next inlines at build
@@ -17,6 +17,7 @@ const gis = vi.hoisted(() => {
 
 import AppLayout from '@/app/(app)/layout';
 import { AuthScreen } from '@/components/auth/auth-screen';
+import { GOOGLE_SIGN_IN_FAILED } from '@/components/auth/google-button';
 import { tokenStore } from '@/lib/api/client';
 
 const replace = vi.fn();
@@ -84,85 +85,34 @@ afterEach(() => {
 const paths = () => calls.map((c) => c.path);
 
 describe('sign-in', () => {
-  it('sign-in offers a mobile code and Google, and no email, password or sign-up', async () => {
+  it('offers Google and nothing else: no code, no email, no password, no sign-up', async () => {
     render(<AuthScreen />);
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Eatinsta Insights');
-    expect(
-      screen.getByText('Sign in with the number or Google account you verified in the Eatinsta app'),
-    ).toBeInTheDocument();
-    // The mobile code first…
-    expect(screen.getByLabelText('Mobile number')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Send OTP' })).toBeInTheDocument();
-    // …then Google.
-    expect(screen.getByText('or continue with')).toBeInTheDocument();
+    expect(screen.getByText('Sign in with the Google account you verified in the Eatinsta app')).toBeInTheDocument();
+    // The one way in is live.
     await waitFor(() => expect(gis.callback).not.toBeNull());
 
+    // No one-time code anywhere: no number field, no boxes, no SMS note.
+    expect(screen.queryByLabelText('Mobile number')).toBeNull();
+    expect(screen.queryByRole('group', { name: 'One-time code' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Send OTP' })).toBeNull();
     // No email or password panel, no method tabs, no sign-up anywhere.
-    expect(screen.queryByRole('tab', { name: /email/i })).toBeNull();
     expect(screen.queryByRole('tablist')).toBeNull();
     expect(screen.queryByLabelText(/email/i)).toBeNull();
     expect(screen.queryByLabelText(/password/i)).toBeNull();
-    expect(document.querySelector('a[href="/signup"]')).toBeNull();
     expect(document.querySelector('a[href*="signup"]')).toBeNull();
-    expect(screen.queryByText(/sign up|create an account|creates your account/i)).toBeNull();
-    expect(document.body.textContent).not.toMatch(/restaurant/i);
+    // Google is the only method, so there is nothing to continue "or" with.
+    expect(screen.queryByText('or continue with')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/one-time|\bOTP\b|\bSMS\b|mobile number|password/i);
   });
 
-  it('a number with no account is told so, and sign-up is never called', async () => {
-    const user = userEvent.setup();
-    render(<AuthScreen />);
-    expect(screen.getByText('A 6-digit code arrives by SMS.')).toBeInTheDocument();
-
-    answers['/v1/auth/otp/start'] = () =>
-      ok({ challengeId: '3f1a6b8e-0000-4000-8000-000000000001', phoneMasked: '•••• 10', expiresInSeconds: 300, resendInSeconds: 30 });
-    await user.type(screen.getByLabelText('Mobile number'), '9876543210');
-    await user.click(screen.getByRole('button', { name: 'Send OTP' }));
-    await waitFor(() => expect(screen.getByRole('group', { name: 'One-time code' })).toBeInTheDocument());
-    expect(calls[0]!.body).toEqual({ phone: '9876543210', region: 'IN' });
-
-    answers['/v1/auth/otp/verify'] = () =>
-      ok({ isNewUser: true, phone: '+919876543210', signupToken: 'signup-token-abc', needs: ['name'] });
-    await user.click(screen.getAllByRole('textbox')[0]!);
-    await user.paste('428913');
-
-    expect(
-      await screen.findByText('No Eatinsta account for this number. Verify your number in the Eatinsta app first.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByLabelText('Full name')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Create account' })).toBeNull();
-    expect(paths()).toEqual(['/v1/auth/otp/start', '/v1/auth/otp/verify']);
-    expect(paths().some((p) => p.includes('/signup'))).toBe(false);
-    expect(replace).not.toHaveBeenCalled();
-    expect(Object.keys(window.localStorage).filter((k) => k.startsWith('ein.'))).toEqual([]);
-  });
-
-  it('a number with an account signs in and lands on the sanitised next path', async () => {
-    search = new URLSearchParams('next=/items?period=30d');
-    const user = userEvent.setup();
-    render(<AuthScreen />);
-
-    answers['/v1/auth/otp/start'] = () =>
-      ok({ challengeId: '3f1a6b8e-0000-4000-8000-000000000002', phoneMasked: '•••• 10', expiresInSeconds: 300, resendInSeconds: 30 });
-    await user.type(screen.getByLabelText('Mobile number'), '9876543210');
-    await user.click(screen.getByRole('button', { name: 'Send OTP' }));
-    await waitFor(() => expect(screen.getByRole('group', { name: 'One-time code' })).toBeInTheDocument());
-
-    answers['/v1/auth/otp/verify'] = () => ok(tokens({ accessToken: 'access-otp' }));
-    await user.click(screen.getAllByRole('textbox')[0]!);
-    await user.paste('428913');
-
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/items?period=30d'));
-    expect(tokenStore.access).toBe('access-otp');
-    expect(tokenStore.tenantId).toBe(T1);
-  });
-
-  it('Google sign-in sends signInOnly, and NO_ACCOUNT is told plainly with nothing created', async () => {
+  it('a Google account with no Eatinsta account is told so, with nothing created (O2-R7)', async () => {
     render(<AuthScreen />);
     await waitFor(() => expect(gis.callback).not.toBeNull());
 
-    // A Google account with no Eatinsta account: 404 NO_ACCOUNT (B4). The server
-    // creates nothing because signInOnly is sent; the page says so plainly.
+    // 404 NO_ACCOUNT (B4). The server creates nothing because signInOnly is
+    // sent; the page says so plainly.
     answers['/v1/auth/google'] = () => fail('NO_ACCOUNT', 'Not found', 404);
     await act(async () => gis.callback!({ credential: 'g'.repeat(120) }));
 
@@ -172,14 +122,36 @@ describe('sign-in', () => {
     expect(calls).toEqual([{ path: '/v1/auth/google', body: { idToken: 'g'.repeat(120), signInOnly: true } }]);
     expect(replace).not.toHaveBeenCalled();
     expect(tokenStore.access).toBeNull();
+    expect(Object.keys(window.localStorage).filter((k) => k.startsWith('ein.'))).toEqual([]);
+  });
 
-    // An existing Google account signs in, and still sends signInOnly.
+  it('an existing Google account signs in and lands on the sanitised next path', async () => {
+    search = new URLSearchParams('next=/items?period=30d');
+    render(<AuthScreen />);
+    await waitFor(() => expect(gis.callback).not.toBeNull());
+
     answers['/v1/auth/google'] = () => ok(tokens({ accessToken: 'access-google' }));
     await act(async () => gis.callback!({ credential: 'h'.repeat(120) }));
-    await waitFor(() => expect(replace).toHaveBeenCalledWith('/overview'));
-    expect(calls[1]).toEqual({ path: '/v1/auth/google', body: { idToken: 'h'.repeat(120), signInOnly: true } });
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith('/items?period=30d'));
+    expect(calls).toEqual([{ path: '/v1/auth/google', body: { idToken: 'h'.repeat(120), signInOnly: true } }]);
     expect(tokenStore.access).toBe('access-google');
+    expect(tokenStore.tenantId).toBe(T1);
     expect(paths().some((p) => p.includes('/signup'))).toBe(false);
+  });
+
+  // The button showed `err.message`, which for a 5xx is the SERVER's sentence
+  // (the websites' security review, finding 8).
+  it("a Google exchange that crashes the server says our own sentence, not the server's", async () => {
+    render(<AuthScreen />);
+    answers['/v1/auth/google'] = () => fail('INTERNAL', 'TypeError: cannot read sub of undefined at verifyIdToken', 500);
+    await waitFor(() => expect(gis.callback).not.toBeNull());
+    await act(async () => gis.callback!({ credential: 'g'.repeat(120) }));
+
+    expect(await screen.findByText(GOOGLE_SIGN_IN_FAILED)).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('TypeError');
+    expect(tokenStore.access).toBeNull();
+    expect(replace).not.toHaveBeenCalled();
   });
 });
 

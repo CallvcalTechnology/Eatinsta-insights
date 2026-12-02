@@ -189,11 +189,11 @@ describe('where a sign-in lands', () => {
 });
 
 describe('sign-in calls', () => {
-  it('authApi has no sign-up call', () => {
-    expect(Object.keys(authApi).sort()).toEqual(['google', 'logout', 'otpStart', 'otpVerify']);
-    expect('signup' in authApi).toBe(false);
-    expect('phoneSignup' in authApi).toBe(false);
-    expect('login' in authApi).toBe(false);
+  it('authApi has Google and sign-out, and no other way in (O2-R1)', () => {
+    expect(Object.keys(authApi).sort()).toEqual(['google', 'logout']);
+    for (const gone of ['otpStart', 'otpVerify', 'signup', 'phoneSignup', 'login']) {
+      expect(gone in authApi).toBe(false);
+    }
   });
 });
 
