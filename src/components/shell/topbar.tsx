@@ -1,50 +1,61 @@
-// From eatinsta-pos-admin 8e87bcb (src/components/shell/topbar.tsx); keep in step.
-// From pos-business ee9e134; keep in step.
+// From eatinsta-pos-admin 631c5cb (src/components/shell/topbar.tsx), changed for Insights: the ⌘K
+// palette, the admin-activity bell and the signed-in-admin menu are the admin's own tools and are
+// left out; the store and Sign out stay in the rail's footer card (M2a-R32). The bar's geometry,
+// the square control and the theme switch are the admin's. Keep the rest in step.
 'use client';
 
 /**
- * TopBar — geometry from Callvcal_partner_web's `TopBar.jsx`: a 60px row that
- * carries the page title on the left and whatever controls the screen itself
- * supplies on the right. The business switcher is NOT here: it is the
- * sidebar's footer card, exactly as in partner-web.
+ * TopBar: the admin's 64px row (Callvcal super admin's `PlatformTopBar.jsx`) — the page's title
+ * and subtitle on the left, the controls on the right.
  *
- * The title lives here rather than in each page, so every screen gets the same
- * header without a PageHeader copy-paste per route.
+ * Three of the admin's four controls are missing here, and each one on purpose:
  *
- * There is no search control. Partner-web has a ⌘K palette; we have no global
- * search to open yet, and a button that opens nothing is worse than no button
- * (UI-STYLE-SOURCE.md records the deferral).
+ *   ⌘K search      there is no palette on this site: seven pages, all of them in the rail. A
+ *                  button that opens nothing is worse than no button.
+ *   the bell       it shows what OTHER PLATFORM ADMINS did (Admin Activity). An owner must never
+ *                  be shown our internal activity, so it is not here and `platformApi` is not
+ *                  imported. That is a boundary, not a style.
+ *   the account    the admin names the signed-in admin and their role. Insights has no role and no
+ *                  admin pages to link to; which store you are reading, and Sign out, are the
+ *                  rail's footer card, exactly as pos-business arranges them.
+ *
+ * What is left is the theme switch, which is the admin's, on the admin's square.
  */
 
 import * as React from 'react';
+import { Moon, Sun } from 'lucide-react';
 import { SHELL_HEADER_HEIGHT } from '@/components/shell/sidebar';
+import { useTheme } from '@/lib/theme';
 
-export function TopBar({
-  title,
-  subtitle,
-  actions,
-}: {
-  title: string;
-  subtitle?: string;
-  actions?: React.ReactNode;
-}) {
+export function TopBar({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    // The height is on the border-box header, not on an inner div, so the
-    // border lands on y=60 — the same pixel as the sidebar's logo-row border.
     <header
-      className="relative z-10 flex shrink-0 items-center gap-3 border-b border-border bg-surface px-6"
+      className="relative z-10 flex shrink-0 items-center gap-3.5 border-b border-border bg-surface px-6"
       style={{ height: SHELL_HEADER_HEIGHT }}
     >
       <div className="min-w-0 flex-1">
-        <h1 className="truncate text-[16px] font-[600] leading-tight tracking-[-0.3px] text-fg">{title}</h1>
-        {subtitle ? (
-          // Hidden below sm: the bar is a fixed 60px and the subtitle is the
-          // expendable half, so on a narrow screen it would otherwise spill.
-          <p className="mt-0.5 hidden truncate text-[11px] font-[500] text-fg-subtle sm:block">{subtitle}</p>
-        ) : null}
+        <h1 className="truncate text-[17px] font-bold leading-tight text-fg">{title}</h1>
+        {subtitle ? <p className="mt-0.5 hidden truncate text-[12px] text-fg-muted sm:block">{subtitle}</p> : null}
       </div>
-
-      {actions}
+      <ThemeSwitch />
     </header>
+  );
+}
+
+const SQUARE =
+  'flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-surface-muted text-fg-muted transition hover:bg-surface';
+
+function ThemeSwitch() {
+  const { theme, setTheme } = useTheme();
+  const dark = theme === 'dark';
+  return (
+    <button
+      type="button"
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className={SQUARE}
+    >
+      {dark ? <Sun size={16} /> : <Moon size={16} />}
+    </button>
   );
 }

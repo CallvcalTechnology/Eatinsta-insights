@@ -3,8 +3,12 @@
 /**
  * AnalyticsPage: the one frame every Insights page uses (EATINSTA_M2A_INSIGHTS_PLAN, I1).
  *
- *   PageShell                       the top bar: the page's title, the store
- *   │                               and how fresh its data is, the period picker
+ *   PageShell                       the top bar: the page's title, and the store
+ *   │                               and how fresh its data is
+ *   ├ PageBar (the admin's)         the strip pinned under the bar, holding the
+ *   │                               period picker — where the admin puts a
+ *   │                               page's own controls, so they stay put while
+ *   │                               the page under them scrolls
  *   └ SectionCard (the admin's)     while the store's section loads, fails, or
  *     └ LoadingState | ErrorState     has nothing yet: the same card, titled as
  *       | EmptyState                  the page, holds the state (pos-business's
@@ -18,6 +22,7 @@
 import * as React from 'react';
 import { PeriodPicker } from '@/components/analytics/period-picker';
 import { SectionCard } from '@/components/frame/detail-page';
+import { PageBar } from '@/components/frame/filter-bar';
 import { NoRestaurant } from '@/components/frame/no-restaurant';
 import { PageShell } from '@/components/shell/page-shell';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
@@ -86,7 +91,14 @@ export function AnalyticsPage<S extends Section>({
   // Only the list answer carries the store's clock, so "data up to" is read on
   // it whichever view of the store the rest of the subtitle came from.
   const clock: StoreClock | null = session.restaurant;
-  const actions = <PeriodPicker value={period} onChange={setPeriod} />;
+  // The admin's strip under the top bar: a page's own controls sit at its right end.
+  const bar = (
+    <PageBar>
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        <PeriodPicker value={period} onChange={setPeriod} />
+      </div>
+    </PageBar>
+  );
 
   let state: React.ReactNode;
   if (session.error) {
@@ -99,7 +111,7 @@ export function AnalyticsPage<S extends Section>({
     state = <EmptyState title={WAITING_TITLE} description={WAITING_DESCRIPTION} />;
   } else {
     return (
-      <PageShell title={title} subtitle={info ? subtitleOf(info, clock) : undefined} actions={actions}>
+      <PageShell title={title} subtitle={info ? subtitleOf(info, clock) : undefined} bar={bar}>
         <div data-frame="analytics-body" className="space-y-4">
           {children(query.data)}
         </div>
@@ -108,7 +120,7 @@ export function AnalyticsPage<S extends Section>({
   }
 
   return (
-    <PageShell title={title} subtitle={info ? subtitleOf(info, clock) : undefined} actions={actions}>
+    <PageShell title={title} subtitle={info ? subtitleOf(info, clock) : undefined} bar={bar}>
       <SectionCard title={title} flush>
         {state}
       </SectionCard>

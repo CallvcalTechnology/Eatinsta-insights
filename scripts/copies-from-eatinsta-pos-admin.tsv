@@ -1,20 +1,46 @@
+# Every file Eatinsta Insights copied from eatinsta-pos-admin, and how (M2a-R36; the owner's UI
+# rule). `scripts/check-admin-copies.sh` reads it, and nothing else is the list.
+#
+#   whole    byte-identical to theirs, including the first line (a file that takes no comment).
+#   line     byte-identical after our provenance line, so the kit cannot drift.
+#   changed  deliberately different. The `#` line above it says why, and the file's own first line
+#            says the same; a `changed` copy is NOT compared, so a reason is the only thing that
+#            keeps it honest.
+#
+# The admin's layout is the source of truth for the shell and the UI kit. The analytics the two
+# sites share go the other way: the admin copies them FROM here, and its own
+# scripts/copies-from-eatinsta-insights.tsv pins them. So a shell file that cannot be taken whole
+# is `changed` HERE, never patched there.
 whole	.gitignore	.gitignore
 whole	AGENTS.md	AGENTS.md
-changed	eslint.config.mjs	eslint.config.mjs
+line	eslint.config.mjs	eslint.config.mjs
 line	next.config.ts	next.config.ts
+# No platform-admin gate, no ⌘K palette and no role hiding sections; it wraps the store session.
 changed	src/app/(app)/layout.tsx	src/app/(app)/layout.tsx
 whole	src/app/favicon.ico	src/app/favicon.ico
 line	src/app/globals.css	src/app/globals.css
+# Insights' own title and description.
 changed	src/app/layout.tsx	src/app/layout.tsx
+# Sign-in only: there is no /signup route to send anyone to (M2a-R30).
 changed	src/app/login/page.tsx	src/app/login/page.tsx
 line	src/app/providers.tsx	src/app/providers.tsx
+# Google alone, sign-in only, and the NO_ACCOUNT sentence; no method tabs, no sign-up (O2-R1, R7).
 changed	src/components/auth/auth-screen.tsx	src/components/auth/auth-screen.tsx
+# The exchange always sends signInOnly: true, so signing in can never create an account (O2-R7).
 changed	src/components/auth/google-button.tsx	src/components/auth/google-button.tsx
 line	src/components/auth/require-auth.tsx	src/components/auth/require-auth.tsx
-line	src/components/frame/detail-page.tsx	src/components/frame/detail-page.tsx
+# Their DetailPage is the admin's record frame: it reads @/lib/nav, the admin's sections and the
+# platform capability each needs. Insights has no record pages; SectionCard and Facts are theirs.
+changed	src/components/frame/detail-page.tsx	src/components/frame/detail-page.tsx
+line	src/components/frame/filter-bar.tsx	src/components/frame/filter-bar.tsx
 line	src/components/shell/page-shell.tsx	src/components/shell/page-shell.tsx
+# Insights' seven sections need no role and no capability, so there is no @/lib/nav and no group;
+# the foot of the rail is the store switcher (M2a-R32), not the signed-in admin.
 changed	src/components/shell/sidebar.tsx	src/components/shell/sidebar.tsx
-line	src/components/shell/topbar.tsx	src/components/shell/topbar.tsx
+# The ⌘K palette, the admin-activity bell (what other platform admins did) and the signed-in-admin
+# menu are our internal tools and have no place on an owner's site. The geometry and the theme
+# switch are theirs.
+changed	src/components/shell/topbar.tsx	src/components/shell/topbar.tsx
 line	src/components/ui/badge.tsx	src/components/ui/badge.tsx
 line	src/components/ui/button.tsx	src/components/ui/button.tsx
 line	src/components/ui/card.tsx	src/components/ui/card.tsx
@@ -33,12 +59,19 @@ line	src/components/ui/skeleton.tsx	src/components/ui/skeleton.tsx
 line	src/components/ui/states.tsx	src/components/ui/states.tsx
 line	src/components/ui/table.tsx	src/components/ui/table.tsx
 line	src/components/ui/tooltip.tsx	src/components/ui/tooltip.tsx
+# Tokens in localStorage under ein.* (M2a-R31), /overview as the safe next path, ensureTenant for a
+# store in another workspace (M2a-R32), and the upload's error codes.
 changed	src/lib/api/client.ts	src/lib/api/client.ts
+# No sign-up call of any kind (m4); google() always sends signInOnly; plus insightsApi.
 changed	src/lib/api/endpoints.ts	src/lib/api/endpoints.ts
+# The Insights API's types (the plan's D5), and none of the platform admin's.
 changed	src/lib/api/types.ts	src/lib/api/types.ts
+line	src/lib/browser-store.ts	src/lib/browser-store.ts
 line	src/lib/describe-error.ts	src/lib/describe-error.ts
 line	src/lib/hooks/debounce.ts	src/lib/hooks/debounce.ts
 line	src/lib/security-headers.ts	src/lib/security-headers.ts
+# The key is ein.theme: every key this site keeps in a browser starts with ein. (M2a-R31).
+changed	src/lib/theme.ts	src/lib/theme.ts
 line	src/lib/utils.ts	src/lib/utils.ts
 line	test/describe-error.test.ts	test/describe-error.test.ts
 line	test/security-headers.test.ts	test/security-headers.test.ts

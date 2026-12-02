@@ -1,24 +1,26 @@
-// From eatinsta-pos-admin 8e87bcb (src/app/(app)/layout.tsx), changed for Insights; keep the rest in step.
+// From eatinsta-pos-admin 631c5cb (src/app/(app)/layout.tsx), changed for Insights: there is no
+// platform-admin gate, no ⌘K palette and no role to hide sections from, so the shell is the rail
+// and the page; what it wraps is the store session (M2a-R32) instead of the signed-in admin.
+// Keep the rest in step.
 'use client';
 
 import * as React from 'react';
 import { RequireAuth } from '@/components/auth/require-auth';
-import { Sidebar, useSidebarCollapsed } from '@/components/shell/sidebar';
+import { Sidebar } from '@/components/shell/sidebar';
 import { LoadingState } from '@/components/ui/states';
 import { InsightsProvider } from '@/lib/session';
+import { useThemeClass } from '@/lib/theme';
 
 /**
- * pos-business's shell (src/app/(app)/layout.tsx at a0c0b8c): the shell owns
- * the viewport, the sidebar is a full-height rail, and each screen's PageShell
- * supplies the top bar and the one scroll region beside it.
+ * The admin's shell (Callvcal super admin's `PlatformShell.jsx`): the rail, then the page with its
+ * own top bar and one scroll region beside it. The shell owns the viewport; `body` does not scroll.
  */
 function Shell({ children }: { children: React.ReactNode }) {
-  const { collapsed, toggle } = useSidebarCollapsed();
-
+  useThemeClass();
   return (
     <div className="flex h-screen overflow-hidden bg-bg">
-      <Sidebar collapsed={collapsed} onToggle={toggle} />
-      <div className="flex min-w-0 flex-1 flex-col">{children}</div>
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">{children}</div>
     </div>
   );
 }

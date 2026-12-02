@@ -1,54 +1,19 @@
-// From eatinsta-pos-admin 8e87bcb (src/components/frame/detail-page.tsx); keep in step.
+// From eatinsta-pos-admin 631c5cb (src/components/frame/detail-page.tsx), changed for Insights: its
+// `DetailPage` is the admin's record-page frame — it resolves "back to its list" through
+// `@/lib/nav`, the admin's own sections and the platform capability each one needs, and it carries
+// a record's tabs. Insights has no record pages and no such nav, so that component is left out.
+// `SectionCard` and `Facts`, the two pieces Insights uses, are the admin's unchanged; keep them in
+// step.
 'use client';
 
 /**
- * The frame for one record's page (a key, an install): PageShell, then cards
- * stacked 16px apart. pos-business's detail screens (Publish, Taxes at
- * ee9e134) are built the same way: a Card whose CardToolbar holds an
- * `h2` "text-sm font-semibold", then a CardBody or an edge-to-edge table.
- *
- * Both pages use these three pieces; neither builds its own card or heading.
- * While the record loads, or when it fails, the same card holds the state.
+ * The two pieces of the admin's record frame that Insights uses: the titled card every section is
+ * drawn in, and the label/value rows inside one. No page builds its own card or heading.
  */
 
 import * as React from 'react';
-import { PageShell } from '@/components/shell/page-shell';
 import { Card, CardBody, CardToolbar } from '@/components/ui/card';
-import { ErrorState, LoadingState } from '@/components/ui/states';
-import { describeError } from '@/lib/describe-error';
 import { cn } from '@/lib/utils';
-
-export function DetailPage({
-  title,
-  subtitle,
-  actions,
-  query,
-  loadingLabel,
-  children,
-}: {
-  title: string;
-  subtitle?: string;
-  actions?: React.ReactNode;
-  query: { isLoading: boolean; isError: boolean; error: unknown; refetch: () => unknown };
-  loadingLabel: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <PageShell title={title} subtitle={subtitle} actions={actions}>
-      {query.isLoading ? (
-        <Card>
-          <LoadingState label={loadingLabel} />
-        </Card>
-      ) : query.isError ? (
-        <Card>
-          <ErrorState description={describeError(query.error)} onRetry={() => void query.refetch()} />
-        </Card>
-      ) : (
-        <div className="space-y-4">{children}</div>
-      )}
-    </PageShell>
-  );
-}
 
 /**
  * A titled card. `flush` hands the body to an edge-to-edge table or a state.
@@ -73,10 +38,10 @@ export function SectionCard({
   return (
     <Card data-section={title} className={cn('overflow-hidden', className)}>
       <CardToolbar>
-        <h2 className="text-sm font-semibold text-fg">{title}</h2>
+        <h2 className="text-[14px] font-extrabold tracking-tight text-fg">{title}</h2>
         {actions ? <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div> : null}
       </CardToolbar>
-      {tabs ? <div className="border-b border-border px-4">{tabs}</div> : null}
+      {tabs ? <div className="border-b border-border px-5">{tabs}</div> : null}
       {flush ? children : <CardBody>{children}</CardBody>}
     </Card>
   );
