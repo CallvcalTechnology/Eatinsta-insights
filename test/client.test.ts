@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { api, ensureTenant, safeNextPath, signOut, startSession, tokenStore } from '@/lib/api/client';
 import { authApi } from '@/lib/api/endpoints';
 import type { SessionTokens } from '@/lib/api/types';
-import { contentSecurityPolicy, securityHeaders } from '@/lib/security-headers';
+import { PERMISSIONS_POLICY, STRICT_TRANSPORT_SECURITY, contentSecurityPolicy, securityHeaders } from '@/lib/security-headers';
 import nextConfig from '../next.config';
 
 const T1 = '0193a000-0000-7000-8000-000000000001';
@@ -227,9 +227,20 @@ describe('response headers', () => {
     expect(routes[0]!.source).toBe('/:path*');
     const sent = Object.fromEntries(routes[0]!.headers.map((x) => [x.key, x.value]));
     expect(Object.keys(sent).sort()).toEqual(
-      ['Content-Security-Policy', 'Referrer-Policy', 'X-Content-Type-Options', 'X-Frame-Options'].sort(),
+      [
+        'Content-Security-Policy',
+        'Permissions-Policy',
+        'Referrer-Policy',
+        'Strict-Transport-Security',
+        'X-Content-Type-Options',
+        'X-Frame-Options',
+      ].sort(),
     );
     expect(sent['X-Frame-Options']).toBe('DENY');
+    // HSTS and the Permissions-Policy are the admin's too, byte for byte
+    // (test/security-headers.test.ts, a copy of the admin's, pins their values).
+    expect(sent['Strict-Transport-Security']).toBe(STRICT_TRANSPORT_SECURITY);
+    expect(sent['Permissions-Policy']).toBe(PERMISSIONS_POLICY);
     expect(directive(sent['Content-Security-Policy']!, 'frame-ancestors')).toEqual(["'none'"]);
   });
 });

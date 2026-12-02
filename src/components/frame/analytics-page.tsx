@@ -22,28 +22,41 @@ import { NoRestaurant } from '@/components/frame/no-restaurant';
 import { PageShell } from '@/components/shell/page-shell';
 import { EmptyState, ErrorState, LoadingState } from '@/components/ui/states';
 import { displayText } from '@/lib/analytics/display';
+import { dayLabel } from '@/lib/analytics/format';
 import type { RestaurantInfo, Section, SectionAnswer } from '@/lib/api/types';
 import { describeError } from '@/lib/describe-error';
 import { useSection } from '@/lib/hooks/insights';
 import { usePeriod } from '@/lib/hooks/period';
+import { businessDateAt, wallClockAt, type StoreClock } from '@/lib/outlet-time';
 import { useInsights } from '@/lib/session';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-/** "30 Nov, 14:05" (d MMM, HH:mm) in this browser's time zone, or null. */
-export function upToLabel(iso: string | null | undefined): string | null {
+/**
+ * "30 Nov, 14:05" (d MMM, HH:mm) on the STORE's clock — its business date and
+ * the time on its own wall, from the `timezone` and `cutoffMin` the restaurant
+ * list carries — or null when there is no upload yet.
+ *
+ * Never the browser's zone: every figure beside it is for a business date the
+ * server worked out on the store's clock, so an owner reading the page from
+ * another zone, or on a laptop with a wrong one, was shown a moment the store
+ * never had (M2a-R22; the websites' security review, finding 4).
+ */
+export function upToLabel(iso: string | null | undefined, clock: StoreClock | null | undefined): string | null {
   if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  return `${d.getDate()} ${MONTHS[d.getMonth()]}, ${hh}:${mm}`;
+  const ms = Date.parse(iso);
+  if (Number.isNaN(ms)) return null;
+  const wall = wallClockAt(ms, clock);
+  const hh = String(wall.getUTCHours()).padStart(2, '0');
+  const mm = String(wall.getUTCMinutes()).padStart(2, '0');
+  return `${dayLabel(businessDateAt(ms, clock))}, ${hh}:${mm}`;
 }
 
 /** "<store> · data up to <d MMM, HH:mm>", plus " · uploads are off on the phone" when they are. */
-export function subtitleOf(r: Pick<RestaurantInfo, 'name' | 'uploadStatus' | 'lastUploadAt'>): string {
+export function subtitleOf(
+  r: Pick<RestaurantInfo, 'name' | 'uploadStatus' | 'lastUploadAt'>,
+  clock: StoreClock | null | undefined,
+): string {
   const parts = [displayText(r.name, 'Your store')];
-  const upTo = upToLabel(r.lastUploadAt);
+  const upTo = upToLabel(r.lastUploadAt, clock);
   if (upTo) parts.push(`data up to ${upTo}`);
   if (r.uploadStatus !== 'ON') parts.push('uploads are off on the phone');
   return parts.join(' · ');
@@ -70,6 +83,9 @@ export function AnalyticsPage<S extends Section>({
   // The answer's own view of the store is the freshest; the list's stands in until it arrives.
   const info: Pick<RestaurantInfo, 'name' | 'uploadStatus' | 'lastUploadAt'> | null =
     query.data?.restaurant ?? session.restaurant;
+  // Only the list answer carries the store's clock, so "data up to" is read on
+  // it whichever view of the store the rest of the subtitle came from.
+  const clock: StoreClock | null = session.restaurant;
   const actions = <PeriodPicker value={period} onChange={setPeriod} />;
 
   let state: React.ReactNode;
@@ -83,7 +99,7 @@ export function AnalyticsPage<S extends Section>({
     state = <EmptyState title={WAITING_TITLE} description={WAITING_DESCRIPTION} />;
   } else {
     return (
-      <PageShell title={title} subtitle={info ? subtitleOf(info) : undefined} actions={actions}>
+      <PageShell title={title} subtitle={info ? subtitleOf(info, clock) : undefined} actions={actions}>
         <div data-frame="analytics-body" className="space-y-4">
           {children(query.data)}
         </div>
@@ -92,7 +108,7 @@ export function AnalyticsPage<S extends Section>({
   }
 
   return (
-    <PageShell title={title} subtitle={info ? subtitleOf(info) : undefined} actions={actions}>
+    <PageShell title={title} subtitle={info ? subtitleOf(info, clock) : undefined} actions={actions}>
       <SectionCard title={title} flush>
         {state}
       </SectionCard>

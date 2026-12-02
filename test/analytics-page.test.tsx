@@ -11,6 +11,7 @@ import { fail, fakeApi, ok, R1, restaurantRow, sectionAnswer, T1 } from './insig
 import { AnalyticsPage, subtitleOf, upToLabel } from '@/components/frame/analytics-page';
 import { tokenStore } from '@/lib/api/client';
 import { readPeriod } from '@/lib/analytics/period';
+import type { StoreClock } from '@/lib/outlet-time';
 import { InsightsProvider } from '@/lib/session';
 
 const replace = vi.fn();
@@ -23,6 +24,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 const SPICE = restaurantRow({ id: R1, tenantId: T1, name: 'Spice Route Kitchen' });
+
+/** 14:05 on 30 Nov on an Asia/Kolkata wall, inside the 30 Nov business day. */
+const UPLOADED_AT = '2026-11-30T08:35:00.000Z';
+const IST: StoreClock = { timezone: 'Asia/Kolkata', cutoffMin: 300 };
 
 function renderPage() {
   return renderWithProviders(
@@ -52,7 +57,7 @@ describe('AnalyticsPage', () => {
     const api = fakeApi([SPICE], (c) => {
       if (!c.path.includes('/analytics/')) return undefined;
       if (mode === 'hold') return new Promise<Response>((r) => (release = r));
-      if (mode === 'error') return fail('INTERNAL', 'The sales could not be read just now.', 500);
+      if (mode === 'error') return fail('RATE_LIMITED', 'Too many tries. Try again in a minute.', 429);
       if (mode === 'waiting') return ok(sectionAnswer('items', { dataFrom: null, dataTo: null, lastUploadAt: null }));
       return ok(sectionAnswer('items'));
     });
@@ -67,9 +72,11 @@ describe('AnalyticsPage', () => {
 
     // Error, with Retry, in the same card.
     mode = 'error';
-    release(fail('INTERNAL', 'The sales could not be read just now.', 500));
+    // A 4xx is worded for a person, so the card shows it as it came; a 5xx
+    // would show our own sentence instead (test/describe-error.test.ts).
+    release(fail('RATE_LIMITED', 'Too many tries. Try again in a minute.', 429));
     const alert = await within(card(container)!).findByRole('alert');
-    expect(alert).toHaveTextContent('The sales could not be read just now.');
+    expect(alert).toHaveTextContent('Too many tries. Try again in a minute.');
 
     // Retry; nothing uploaded yet: waiting, in the same card.
     mode = 'waiting';
@@ -92,21 +99,58 @@ describe('AnalyticsPage', () => {
     expect(await screen.findByTestId('answer')).toHaveTextContent('Spice Route Kitchen answered');
     expect(card(container)).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name: 'Items' })).toBeInTheDocument();
-    expect(screen.getByText(`Spice Route Kitchen · data up to ${upToLabel('2026-11-30T08:35:00.000Z')}`)).toBeInTheDocument();
+    expect(screen.getByText('Spice Route Kitchen · data up to 30 Nov, 14:05')).toBeInTheDocument();
     expect(screen.getByRole('tablist', { name: 'Period' })).toBeInTheDocument();
   });
 
   it('the subtitle says when uploads are off, and shows a name as text', () => {
-    const d = new Date('2026-11-30T08:35:00.000Z');
-    const hh = String(d.getHours()).padStart(2, '0');
-    const mm = String(d.getMinutes()).padStart(2, '0');
-    expect(upToLabel('2026-11-30T08:35:00.000Z')).toBe(`${d.getDate()} Nov, ${hh}:${mm}`);
-    expect(upToLabel(null)).toBeNull();
-    expect(subtitleOf({ name: 'Zest', uploadStatus: 'STOPPED', lastUploadAt: null })).toBe('Zest · uploads are off on the phone');
-    expect(subtitleOf({ name: 'Zest', uploadStatus: 'ON', lastUploadAt: '2026-11-30T08:35:00.000Z' })).toBe(
-      `Zest · data up to ${d.getDate()} Nov, ${hh}:${mm}`,
-    );
-    expect(subtitleOf({ name: 'Spice ‮gnorw‬', uploadStatus: 'ON', lastUploadAt: null })).toBe('Spice [U+202E]gnorw[U+202C]');
+    expect(upToLabel(UPLOADED_AT, IST)).toBe('30 Nov, 14:05');
+    expect(upToLabel(null, IST)).toBeNull();
+    expect(upToLabel('whenever', IST)).toBeNull();
+    expect(subtitleOf({ name: 'Zest', uploadStatus: 'STOPPED', lastUploadAt: null }, IST)).toBe('Zest · uploads are off on the phone');
+    expect(subtitleOf({ name: 'Zest', uploadStatus: 'ON', lastUploadAt: UPLOADED_AT }, IST)).toBe('Zest · data up to 30 Nov, 14:05');
+    expect(subtitleOf({ name: 'Spice ‮gnorw‬', uploadStatus: 'ON', lastUploadAt: null }, IST)).toBe('Spice [U+202E]gnorw[U+202C]');
+  });
+});
+
+// "data up to …" used to be formatted with getDate()/getHours(), i.e. in
+// whatever zone the laptop is in, while every figure beside it is for a
+// business date the server worked out on the store's clock (the websites'
+// security review, finding 4).
+describe('"data up to" is on the store\'s clock, never the browser\'s', () => {
+  const laptop = process.env.TZ;
+  afterEach(() => {
+    process.env.TZ = laptop;
+  });
+
+  it.each(['UTC', 'America/New_York', 'Australia/Sydney', 'Pacific/Kiritimati'])(
+    'an owner reading the page in %s sees the time the store saw',
+    (zone) => {
+      process.env.TZ = zone;
+      // The laptop reads this instant as another hour (and often another day) …
+      const onTheLaptop = new Date(UPLOADED_AT);
+      expect([onTheLaptop.getDate(), onTheLaptop.getHours()]).not.toEqual([30, 14]);
+      // … and the subtitle does not follow it.
+      expect(upToLabel(UPLOADED_AT, IST)).toBe('30 Nov, 14:05');
+    },
+  );
+
+  it('a store whose timezone the phone does not know is read as Asia/Kolkata, as the server reads it (M2a-R22)', () => {
+    process.env.TZ = 'UTC';
+    for (const timezone of ['Asia/Dubai', 'America/New_York', 'Mars/Base', '']) {
+      expect(upToLabel(UPLOADED_AT, { timezone, cutoffMin: 300 })).toBe('30 Nov, 14:05');
+    }
+    // And with no store to read at all, still not the laptop's.
+    expect(upToLabel(UPLOADED_AT, null)).toBe('30 Nov, 14:05');
+  });
+
+  it("an upload after midnight is dated to the business day that is still open", () => {
+    process.env.TZ = 'UTC';
+    const after = '2026-11-30T20:00:00.000Z'; // 01:30 on 1 Dec on the store's wall
+    expect(upToLabel(after, IST)).toBe('30 Nov, 01:30');
+    expect(upToLabel(after, { timezone: 'Asia/Kolkata', cutoffMin: 0 })).toBe('1 Dec, 01:30');
+    // A cutoff outside 0–1439 is 05:00, as the phone and the server read it.
+    expect(upToLabel(after, { timezone: 'Asia/Kolkata', cutoffMin: 9999 })).toBe('30 Nov, 01:30');
   });
 });
 

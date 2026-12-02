@@ -11,9 +11,27 @@ drift apart (EATINSTA_M2A_INSIGHTS_PLAN, I1; the owner's UI rule):
   the business switcher.
 
 Every copied source file says where it came from on its first line:
-`// From eatinsta-pos-admin 8e87bcb (<path>); keep in step.` (CSS:
+`// From eatinsta-pos-admin <sha> (<path>); keep in step.` (CSS:
 `/* … */`), above the pos-business line it already carried. A file that was
-changed for Insights says `changed for Insights; keep the rest in step.`
+changed for Insights says `changed for Insights; keep the rest in step.` The
+sha records the commit a file was copied FROM; it is not what the check below
+compares against.
+
+**`scripts/copies-from-eatinsta-pos-admin.tsv` is the list of every copy**, and
+`scripts/check-admin-copies.sh` is run by `npm test` (`npm run copies`). It
+proves each copy exists, carries its provenance line, and — for a copy that was
+not changed here — equals the admin's file at the admin's CURRENT head, so the
+admin moving away from one is noticed (the websites' security review, finding 6;
+`test/copies.test.ts` pins the check itself). A `changed` copy cannot be
+compared, so for it only the line and the admin still having that path are
+checked. The script finds the admin's repo next to this one, or takes its path;
+with `-` it checks the list alone, for the moment a shared change is landing in
+both sites at once.
+
+`src/lib/analytics/display.ts` is **not** in that list: `displayText` started in
+the admin's `src/lib/format.ts`, but the analytics UI is Insights' (M2a-R36), so
+the file is Insights' own now and the admin copies it FROM here, with
+`test/display.test.ts`.
 
 ## Files that cannot carry a line
 
@@ -67,11 +85,13 @@ changed for Insights says `changed for Insights; keep the rest in step.`
 | `src/components/ui/states.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/components/ui/table.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/components/ui/tooltip.tsx` | eatinsta-pos-admin `8e87bcb` | unchanged |
-| `src/lib/analytics/display.ts` | eatinsta-pos-admin `8e87bcb` | `displayText` and its pattern, taken unchanged out of `src/lib/format.ts` |
+| `src/lib/analytics/display.ts` | eatinsta-pos-admin `8e87bcb` | `displayText` and its pattern, taken out of `src/lib/format.ts`; **Insights' own now** — the admin copies it from here, and its pattern has since been widened to all twelve bidi controls |
 | `src/lib/api/client.ts` | eatinsta-pos-admin `8e87bcb` | changed |
 | `src/lib/api/endpoints.ts` | eatinsta-pos-admin `8e87bcb` | changed |
 | `src/lib/api/types.ts` | eatinsta-pos-admin `8e87bcb` | changed |
 | `src/lib/describe-error.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
+| `test/describe-error.test.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
+| `test/security-headers.test.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/lib/hooks/countdown.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/lib/hooks/debounce.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |
 | `src/lib/security-headers.ts` | eatinsta-pos-admin `8e87bcb` | unchanged |

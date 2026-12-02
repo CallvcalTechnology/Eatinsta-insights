@@ -28,6 +28,7 @@
 import * as React from 'react';
 import { ApiError } from '@/lib/api/client';
 import { authApi } from '@/lib/api/endpoints';
+import { describeError } from '@/lib/describe-error';
 import { AuthAlert, type AuthMode, type FinishAuth } from './auth-screen';
 
 /** What a Google account with no Eatinsta account is told (decision (d)). */
@@ -37,6 +38,9 @@ export const NO_ACCOUNT_FOR_GOOGLE = 'No Eatinsta account for this Google accoun
 export const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
 
 const GIS_SRC = 'https://accounts.google.com/gsi/client';
+
+/** What the button says when the exchange failed and nothing better is known. */
+export const GOOGLE_SIGN_IN_FAILED = 'Google sign-in failed. Please try again.';
 
 interface GisIdApi {
   initialize(config: { client_id: string; callback: (r: { credential?: string }) => void }): void;
@@ -95,8 +99,11 @@ export function GoogleButton({ mode, finish }: { mode: AuthMode; finish: FinishA
         // always an existing account signing in.
         finish(result, mode);
       } catch (err) {
+        // Our own words for anything but a 4xx: a non-production pos-backend
+        // sends the exception's own text for a 5xx (the websites' security
+        // review, finding 8).
         if (err instanceof ApiError && err.code === 'NO_ACCOUNT') setError(NO_ACCOUNT_FOR_GOOGLE);
-        else setError(err instanceof Error ? err.message : 'Google sign-in failed. Please try again.');
+        else setError(describeError(err, GOOGLE_SIGN_IN_FAILED));
       } finally {
         setBusy(false);
       }
