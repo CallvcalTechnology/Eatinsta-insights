@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run && npm run copies",
     "copies": "bash scripts/check-admin-copies.sh",
+    "check:launch": "LAUNCH_CHECK=1 vitest run test/launch-gate.test.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
@@ -45,5 +46,5 @@
     "typescript": "^5",
     "vitest": "^3.2.7"
   },
-  "description": "Eatinsta Insights: a store owner's sales, from pos-backend /v1/insights (sign-in only)"
+  "description": "EatInsta POS IQ's business site: the product page, and Eatinsta Insights (a store owner's sales, from pos-backend /v1/insights, sign-in only)"
 }

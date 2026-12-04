@@ -78,3 +78,4 @@ line	test/setup.ts	test/setup.ts
 line	test/utils.tsx	test/utils.tsx
 whole	tsconfig.json	tsconfig.json
 line	vitest.config.ts	vitest.config.ts
+line	src/app/healthz/route.ts	src/app/healthz/route.ts

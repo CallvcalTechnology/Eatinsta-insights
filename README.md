@@ -1,7 +1,29 @@
-# Eatinsta Insights
+# business.eatinsta.com: EatInsta POS IQ and Eatinsta Insights
 
-A store owner's sales, on a website, from any desk, while the counter phone
-keeps billing offline (EATINSTA_M2A_INSIGHTS_PLAN, Part I).
+The one website for restaurant owners (EATINSTA_BUSINESS_SITE_DESIGN, owner,
+2026-12-04): the EatInsta POS IQ product page at `/`, one Google sign-in, and
+behind it **Eatinsta Insights**, a store owner's sales, on a website, from any
+desk, while the counter phone keeps billing offline (EATINSTA_M2A_INSIGHTS_PLAN,
+Part I). pos-business's menu screens join it at M3.
+
+## The public pages
+
+- **`/`** is the product page, static, in its own `(site)` route group with its
+  own header, footer and stylesheet (`src/app/(site)/`). **`/privacy`** says the
+  policy will be published there before the app opens to everyone.
+- **Every word** is in `src/lib/site/content.ts`, and `test/claims.test.ts` holds
+  it to what the app does today (design §4): no "GST-compliant", no mock
+  features, no "only you can see your sales".
+- **The drawings** (`src/components/site/drawings/`) are real text on one shared
+  paper; the bill is priced by `src/lib/site/sample-bill.ts`. Motion is CSS,
+  played once by `PlayWhenVisible`; without script or with reduced motion every
+  drawing is simply finished.
+- **Contacts** (`src/lib/site/contact.ts`): the WhatsApp number, the email and the
+  company's name are placeholders until the owner gives them. `npm run
+  check:launch` fails while any is missing or the privacy policy is unpublished,
+  and the deploy runs it for production only.
+
+## Eatinsta Insights
 
 - **Google only, sign-in only.** The owner signs in with the Google account
   they verified in the Eatinsta app, and there is no other way in
@@ -17,9 +39,9 @@ keeps billing offline (EATINSTA_M2A_INSIGHTS_PLAN, Part I).
   Overview, Items, Payments, Orders, Staff, Discounts & voids, and Tax, for
   today, 7 days or 30 days.
 
-It is a local repository with no remote. The look is pos-business's: the
-shell, cards, tables and states are copied from eatinsta-pos-admin `8e87bcb`
-and pos-business `a0c0b8c` (see `PROVENANCE.md`).
+The console's look is the super admin's: the shell, cards, tables and states
+are copied from eatinsta-pos-admin and pos-business (see `PROVENANCE.md` and
+`scripts/copies-from-eatinsta-pos-admin.tsv`; `npm run copies` checks them).
 
 ## Ports
 
@@ -31,13 +53,19 @@ and pos-business `a0c0b8c` (see `PROVENANCE.md`).
 
 ## Settings
 
-Copy `.env.example` to `.env.local`. Both values are read at build time, so
-rebuild after a change. Neither is a secret: both end up in the browser.
+Copy `.env.example` to `.env.local`. All three are read at build time, so
+rebuild after a change. None is a secret: all end up in the browser.
 
 | Name | Default | Meaning |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE` | `http://localhost:4210` | pos-backend |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | empty (no way in: the card says so) | the Web OAuth client, as pos-backend's `GOOGLE_CLIENT_ID`; its authorised JavaScript origins must include `http://localhost:3320` and `http://localhost:3321` |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3320` | this site's own address, for links, previews, robots.txt and the sitemap; only `https://business.eatinsta.com` is offered to search engines |
+
+## Deploy
+
+`git push origin qa` or `production`; the runbook, the first-time setup and the
+GitHub settings are in `deploy/server/README.md`.
 
 ## Run it against pos-backend on 4210
 
@@ -62,8 +90,9 @@ rebuild after a change. Neither is a secret: both end up in the browser.
 ```sh
 npm run typecheck
 npm run lint
-npm test
+npm test               # vitest, then the copy check
 npm run build
+npm run check:launch   # the production launch gate (fails until the owner's details are in)
 ```
 
 Tests run on mocked API answers (`test/insights-api.ts`) in the exact shapes of

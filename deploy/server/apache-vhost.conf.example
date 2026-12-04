@@ -1,0 +1,15 @@
+# Apache site for the EatInsta POS IQ business site. Production: business.eatinsta.com -> 127.0.0.1:4140.
+# For qa use qa.business.eatinsta.com -> 127.0.0.1:4141 and the name eatinsta-pos-qa-business.
+#   sudo cp apache-vhost.conf.example /etc/apache2/sites-available/eatinsta-pos-business.conf
+#   sudo a2ensite eatinsta-pos-business && sudo apache2ctl configtest && sudo systemctl reload apache2
+#   sudo certbot --apache -d business.eatinsta.com --redirect      (adds the :443 site and the redirect)
+
+<VirtualHost *:80>
+    ServerName business.eatinsta.com
+    ProxyPreserveHost On
+    RequestHeader set X-Forwarded-Proto "https"
+    ProxyPass / http://127.0.0.1:4140/
+    ProxyPassReverse / http://127.0.0.1:4140/
+    ErrorLog ${APACHE_LOG_DIR}/eatinsta-pos-business-error.log
+    CustomLog ${APACHE_LOG_DIR}/eatinsta-pos-business-access.log combined
+</VirtualHost>
