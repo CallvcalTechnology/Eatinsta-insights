@@ -1,0 +1,106 @@
+/* The public pages' own styles (EATINSTA_BUSINESS_SITE_DESIGN §6). globals.css is a copy of the
+   super admin's and stays untouched; whatever only these pages need lives here, in the site's
+   own tokens. */
+
+/* One left edge down the whole page. */
+.site-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 74rem;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 640px) {
+  .site-wrap {
+    padding-inline: 2rem;
+  }
+}
+
+/* Anek Latin, semi-condensed: big headlines that still fit a phone. */
+.font-display {
+  font-family: var(--font-display), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: 'wdth' 88;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+/* Violet means "you can press this". */
+.site-link {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.site-link:hover {
+  color: var(--primary-hover);
+  text-decoration-thickness: 2px;
+}
+
+/* A story's facts: a short printed dash, as on a bill, not an icon. */
+.site-points > li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--fg-muted);
+}
+.site-points > li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.8em;
+  width: 0.75rem;
+  border-top: 1.5px solid var(--fg-subtle);
+}
+
+/* Getting started is a real sequence, so it is numbered, in the headline face. */
+.site-steps {
+  counter-reset: step;
+}
+.site-steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 3rem;
+}
+.site-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: -0.3rem;
+  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
+  font-variation-settings: 'wdth' 88;
+  font-weight: 650;
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--fg-subtle);
+}
+
+/* Questions: native disclosures; the marker turns when one opens (motion that answers a tap). */
+.site-faq summary {
+  cursor: pointer;
+  list-style: none;
+}
+.site-faq summary::-webkit-details-marker {
+  display: none;
+}
+.site-faq summary::after {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: 0.45rem;
+  border-right: 1.5px solid var(--fg-muted);
+  border-bottom: 1.5px solid var(--fg-muted);
+  transform: rotate(45deg);
+  transition: transform 160ms ease-out;
+}
+.site-faq details[open] summary::after {
+  transform: rotate(225deg);
+}
+.site-faq summary:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-faq summary::after {
+    transition: none;
+  }
+}
