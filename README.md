@@ -1,10 +1,11 @@
-# business.eatinsta.com: EatInsta POS IQ and Eatinsta Insights
+# Eatinsta Insights and the EatInsta POS IQ page
 
-The one website for restaurant owners (EATINSTA_BUSINESS_SITE_DESIGN, owner,
-2026-12-04): the EatInsta POS IQ product page at `/`, one Google sign-in, and
-behind it **Eatinsta Insights**, a store owner's sales, on a website, from any
-desk, while the counter phone keeps billing offline (EATINSTA_M2A_INSIGHTS_PLAN,
-Part I). pos-business's menu screens join it at M3.
+Eatinsta Insights' own website, on a domain the owner gives later (the banner of
+EATINSTA_BUSINESS_SITE_DESIGN, owner, 2026-12-04): the EatInsta POS IQ product
+page at `/`, one Google sign-in, and behind it **Eatinsta Insights**, a store
+owner's sales, on a website, from any desk, while the counter phone keeps
+billing offline (EATINSTA_M2A_INSIGHTS_PLAN, Part I). It is deployed on its
+own; pos-business keeps a site of its own.
 
 ## The public pages
 
@@ -67,7 +68,9 @@ robots.txt.
 ## Deploy
 
 `git push origin qa` or `production`; the runbook, the first-time setup and the
-GitHub settings are in `deploy/server/README.md`.
+GitHub settings are in `deploy/server/README.md`. Nothing is built or deployed
+until Insights' domain is written into the kit: the workflow's first check
+fails, on every branch, and names the files.
 
 ## Run it against pos-backend on 4210
 

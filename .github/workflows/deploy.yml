@@ -1,7 +1,12 @@
-# From eatinsta-pos-admin 808a6e4 (.github/workflows/deploy.yml), changed for business.eatinsta.com.
-# Deploy EatInsta POS IQ's business site (the landing page and Eatinsta Insights):
-#   push to production -> production  https://business.eatinsta.com      /var/www/eatinsta_pos/business
-#   push to qa         -> qa          https://qa.business.eatinsta.com   /var/www/eatinsta_pos_qa/business
+# From eatinsta-pos-admin 808a6e4 (.github/workflows/deploy.yml), changed for Eatinsta Insights.
+# Deploy Eatinsta Insights and its EatInsta POS IQ page:
+#   push to production -> production  https://[INSIGHTS DOMAIN]      /var/www/eatinsta_pos/insights
+#   push to qa         -> qa          https://qa.[INSIGHTS DOMAIN]   /var/www/eatinsta_pos_qa/insights
+#
+# Insights' domain is given later (owner, 2026-12-04). Until it is written in, here (the two
+# addresses above and BUILD_SITE_URL), in deploy/server/config.sh and in
+# deploy/server/apache-vhost.conf.example, the check job's first step fails on every branch, so
+# nothing is built or deployed (deploy/server/README.md, first-time setup).
 #
 #   check ──> build ──> deploy
 #   typecheck   image -> ECR                 copy deploy/server/*.sh to the server, run ./deploy.sh
@@ -38,7 +43,7 @@ on:
         default: false
 
 concurrency:
-  group: deploy-eatinsta-business-${{ github.ref_name }}
+  group: deploy-eatinsta-insights-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -46,16 +51,16 @@ permissions:
 
 env:
   AWS_REGION: ap-south-1
-  ECR_REPOSITORY: eatinsta-business
+  ECR_REPOSITORY: eatinsta-insights
   # production is production; every other branch this runs for is qa.
-  DEPLOY_DIR: ${{ github.ref_name == 'production' && '/var/www/eatinsta_pos/business' || '/var/www/eatinsta_pos_qa/business' }}
+  DEPLOY_DIR: ${{ github.ref_name == 'production' && '/var/www/eatinsta_pos/insights' || '/var/www/eatinsta_pos_qa/insights' }}
   TAG_PREFIX: ${{ github.ref_name == 'production' && 'production' || 'qa' }}
   STREAM_TAG: ${{ github.ref_name == 'production' && 'latest' || 'qa' }}
   # Compiled into the image. Public values: every page the site serves carries the first three;
   # the fourth decides whether robots.txt and the sitemap offer the site to search engines
   # (production only, src/lib/site/site-url.ts).
   BUILD_API_BASE: ${{ github.ref_name == 'production' && 'https://api.eatinsta.com' || 'https://qa.api.eatinsta.com' }}
-  BUILD_SITE_URL: ${{ github.ref_name == 'production' && 'https://business.eatinsta.com' || 'https://qa.business.eatinsta.com' }}
+  BUILD_SITE_URL: ${{ github.ref_name == 'production' && 'https://[INSIGHTS DOMAIN]' || 'https://qa.[INSIGHTS DOMAIN]' }}
   BUILD_GOOGLE_CLIENT_ID: 630930882552-tuo5s1ll6rq0e8udsmiibn1u722jl93s.apps.googleusercontent.com
   BUILD_SITE_ENV: ${{ github.ref_name == 'production' && 'production' || 'qa' }}
 
@@ -66,6 +71,19 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+
+      # Until Insights' domain is written into the three files below, every run stops here, on
+      # every branch: an image would carry a placeholder for its own address. printf spells the
+      # placeholder, so that this step never finds itself once the domain is in.
+      - name: Insights' domain is written in
+        shell: bash
+        run: |
+          placeholder="$(printf '[%s]' 'INSIGHTS DOMAIN')"
+          files=(.github/workflows/deploy.yml deploy/server/config.sh deploy/server/apache-vhost.conf.example)
+          if grep -nF "$placeholder" "${files[@]}"; then
+            echo "::error::Insights' domain is not written in yet. Replace $placeholder with it in ${files[*]} (the lines above), then push again."
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:

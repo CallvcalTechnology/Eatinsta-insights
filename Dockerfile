@@ -1,7 +1,6 @@
-# From eatinsta-pos-admin 808a6e4 (Dockerfile), changed for business.eatinsta.com: the site's own
+# From eatinsta-pos-admin 808a6e4 (Dockerfile), changed for Eatinsta Insights: the site's own
 # address and its environment are compiled in too.
-# EatInsta POS IQ's business site (the landing page and Eatinsta Insights): Next.js 16, served by
-# its standalone server.
+# Eatinsta Insights and its EatInsta POS IQ page: Next.js 16, served by its standalone server.
 #
 # ONE IMAGE BELONGS TO ONE ENVIRONMENT. `next build` compiles NEXT_PUBLIC_API_BASE and
 # NEXT_PUBLIC_GOOGLE_CLIENT_ID into the browser bundle and into the Content-Security-Policy,
@@ -14,8 +13,8 @@
 #
 #   docker build --build-arg NEXT_PUBLIC_API_BASE=https://qa.api.eatinsta.com \
 #                --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=<web client id> \
-#                --build-arg NEXT_PUBLIC_SITE_URL=https://qa.business.eatinsta.com \
-#                --build-arg NEXT_PUBLIC_SITE_ENV=qa -t eatinsta-business .
+#                --build-arg NEXT_PUBLIC_SITE_URL=https://qa.[INSIGHTS DOMAIN] \
+#                --build-arg NEXT_PUBLIC_SITE_ENV=qa -t eatinsta-insights .
 
 FROM node:22-slim AS base
 WORKDIR /app

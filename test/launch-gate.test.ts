@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTACT, PRIVACY_POLICY_PUBLISHED, launchBlockers } from '@/lib/site/contact';
 
-describe.runIf(process.env.LAUNCH_CHECK === '1')('the public launch of business.eatinsta.com', () => {
+describe.runIf(process.env.LAUNCH_CHECK === '1')('the public launch of Eatinsta Insights’ site', () => {
   it('has the contact details, the company name and the published privacy policy', () => {
     expect(launchBlockers(CONTACT, PRIVACY_POLICY_PUBLISHED)).toEqual([]);
   });

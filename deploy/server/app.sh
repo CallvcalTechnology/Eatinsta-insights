@@ -1,5 +1,5 @@
 #!/bin/bash
-# From eatinsta-pos-admin 808a6e4 (deploy/server/app.sh), changed for business.eatinsta.com: "the site" where the admin says "the console"; keep the rest in step.
+# From eatinsta-pos-admin 808a6e4 (deploy/server/app.sh), changed for Eatinsta Insights: "the site" where the admin says "the console"; keep the rest in step.
 set -e
 source "$(dirname "$0")/common.sh"
 

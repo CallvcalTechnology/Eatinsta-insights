@@ -1,5 +1,5 @@
 #!/bin/bash
-# From eatinsta-pos-admin 808a6e4 (deploy/server/prune.sh), changed for business.eatinsta.com: "the site" where the admin says "the console"; keep the rest in step.
+# From eatinsta-pos-admin 808a6e4 (deploy/server/prune.sh), changed for Eatinsta Insights: "the site" where the admin says "the console"; keep the rest in step.
 source "$(dirname "$0")/config.sh"
 
 # Remove this site's old image versions. docker refuses to remove an image a container is
