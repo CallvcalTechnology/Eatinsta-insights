@@ -31,6 +31,8 @@ describe('the landing page', () => {
     const buttons = screen.getAllByRole('link', { name: 'Message us on WhatsApp' });
     expect(buttons.length).toBeGreaterThan(0);
     for (const b of buttons) expect(b.getAttribute('href')).toBe('#get-started');
+    // Inside Getting started such a button would only link to itself.
+    expect(within(document.getElementById('get-started')!).queryByRole('link', { name: 'Message us on WhatsApp' })).toBeNull();
   });
 
   it('lets a pilot owner sign in from the first screen', () => {

@@ -11,8 +11,8 @@ export function GetStarted() {
           <li key={step}>{step}</li>
         ))}
       </ol>
-      <div className="pt-6">
-        <WhatsAppButton />
+      <div className="pt-6 empty:hidden">
+        <WhatsAppButton whenUnset="hide" />
       </div>
     </Section>
   );

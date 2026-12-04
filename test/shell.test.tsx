@@ -137,3 +137,11 @@ describe('the boundary, in the source', () => {
     expect(found).toEqual([]);
   });
 });
+
+describe('the console rail’s mark', () => {
+  it('is the EatInsta POS IQ icon, as on the public pages and the sign-in card', async () => {
+    await renderShell();
+    const home = screen.getByRole('link', { name: 'Eatinsta Insights' });
+    expect(home.querySelector('img[src="/brand/eatinsta-pos-iq.png"]')).not.toBeNull();
+  });
+});

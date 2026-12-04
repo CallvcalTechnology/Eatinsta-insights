@@ -18,12 +18,13 @@ line	next.config.ts	next.config.ts
 # No platform-admin gate, no ⌘K palette and no role hiding sections; it wraps the store session.
 changed	src/app/(app)/layout.tsx	src/app/(app)/layout.tsx
 line	src/app/globals.css	src/app/globals.css
-# Insights' own title and description.
+# Insights' own title and description, and the site's own address as the metadata base.
 changed	src/app/layout.tsx	src/app/layout.tsx
 # Sign-in only: there is no /signup route to send anyone to (M2a-R30).
 changed	src/app/login/page.tsx	src/app/login/page.tsx
 line	src/app/providers.tsx	src/app/providers.tsx
-# Google alone, sign-in only, and the NO_ACCOUNT sentence; no method tabs, no sign-up (O2-R1, R7).
+# Google alone, sign-in only, and the NO_ACCOUNT sentence; no method tabs, no sign-up (O2-R1, R7);
+# the app's own icon as the card's mark (owner, 2026-12-04).
 changed	src/components/auth/auth-screen.tsx	src/components/auth/auth-screen.tsx
 # The exchange always sends signInOnly: true, so signing in can never create an account (O2-R7).
 changed	src/components/auth/google-button.tsx	src/components/auth/google-button.tsx
@@ -34,7 +35,8 @@ changed	src/components/frame/detail-page.tsx	src/components/frame/detail-page.ts
 line	src/components/frame/filter-bar.tsx	src/components/frame/filter-bar.tsx
 line	src/components/shell/page-shell.tsx	src/components/shell/page-shell.tsx
 # Insights' seven sections need no role and no capability, so there is no @/lib/nav and no group;
-# the foot of the rail is the store switcher (M2a-R32), not the signed-in admin.
+# the foot of the rail is the store switcher (M2a-R32), not the signed-in admin; the rail's mark
+# is the app's own icon (owner, 2026-12-04).
 changed	src/components/shell/sidebar.tsx	src/components/shell/sidebar.tsx
 # The ⌘K palette, the admin-activity bell (what other platform admins did) and the signed-in-admin
 # menu are our internal tools and have no place on an owner's site. The geometry and the theme

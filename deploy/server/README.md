@@ -56,11 +56,13 @@ by its tag. The ECR repository, `eatinsta-business`, is created by the workflow'
 
    ```bash
    mkdir -p /var/www/eatinsta_pos/business && cd /var/www/eatinsta_pos/business
-   cp .env.example .env                    # optional; the first deploy copies the scripts in
    sudo cp apache-vhost.conf.example /etc/apache2/sites-available/eatinsta-pos-business.conf
    sudo a2ensite eatinsta-pos-business && sudo apache2ctl configtest && sudo systemctl reload apache2
    sudo certbot --apache -d business.eatinsta.com --redirect
    ```
+
+   The first push of the branch copies the scripts and `.env.example` into the folder; a `.env` is optional and can
+   be made from it afterwards.
 
 3. **Google:** the web client's **Authorised JavaScript origins** must list both addresses, or the sign-in button refuses
    to load (Google Cloud console → Credentials → the web client). Before the public launch, the OAuth consent screen's

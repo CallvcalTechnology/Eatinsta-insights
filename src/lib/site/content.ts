@@ -1,7 +1,8 @@
 /**
- * Every word on the public pages (EATINSTA_BUSINESS_SITE_DESIGN §7), in one place so that
- * test/claims.test.ts can hold it to what the app does today (§4). Plain verbs, sentence case,
- * the owner's own words: bill, KOT, captain, counter, UPI, dues.
+ * The public pages' words (EATINSTA_BUSINESS_SITE_DESIGN §7). The drawings' own printed labels
+ * live with the drawings; test/claims.test.ts reads both, so neither can say more than the app
+ * does today (§4). Plain verbs, sentence case, the owner's own words: bill, KOT, captain, counter,
+ * UPI, dues.
  */
 
 export const PRODUCT = 'EatInsta POS IQ';
@@ -12,6 +13,7 @@ export const HERO = {
   lead: 'EatInsta POS IQ runs your counter on an Android phone. Bills, KOTs and printing carry on with no internet, for as long as it’s gone. No computer needed.',
   primary: 'Message us on WhatsApp',
   secondary: 'Sign in to see your sales',
+  secondarySignedIn: 'See your sales',
 } as const;
 
 export type StoryId = 'offline' | 'kitchen' | 'bill' | 'staff' | 'insights' | 'privacy' | 'backup';

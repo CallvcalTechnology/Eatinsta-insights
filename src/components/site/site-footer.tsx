@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { companyName, emailHref, whatsappHref } from '@/lib/site/contact';
 import { INSIGHTS } from '@/lib/site/content';
 import { Brand } from './brand';
+import { SessionLink } from './session-link';
 
 /** The end of every public page. Contacts and the company's name appear once the owner gives them. */
 export function SiteFooter() {
@@ -14,9 +15,7 @@ export function SiteFooter() {
         <Brand />
         <ul className="flex flex-col gap-3 text-[15px] sm:items-end">
           <li>
-            <Link href="/login" className="site-link">
-              Sign in to {INSIGHTS}
-            </Link>
+            <SessionLink look="link" signedOut={`Sign in to ${INSIGHTS}`} signedIn={`Open ${INSIGHTS}`} />
           </li>
           <li>
             <Link href="/privacy" className="site-link">

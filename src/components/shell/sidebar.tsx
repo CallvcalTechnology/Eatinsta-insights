@@ -30,6 +30,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react';
+import { AppIcon } from '@/components/brand/app-icon';
 import { RestaurantSwitcher } from '@/components/shell/restaurant-switcher';
 import { Tooltip } from '@/components/ui/tooltip';
 import { browserStore } from '@/lib/browser-store';
@@ -91,9 +92,7 @@ export function Sidebar() {
         style={{ height: SHELL_HEADER_HEIGHT }}
       >
         <Link href="/overview" className="flex items-center gap-2.5" aria-label="Eatinsta Insights">
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-[10px] bg-primary text-primary-fg">
-            <UtensilsCrossed className="size-[17px]" />
-          </span>
+          <AppIcon size={32} className="size-8 rounded-[10px]" />
           {!collapsed ? (
             <span className="flex items-center gap-1.5">
               <span className="text-[15px] font-extrabold tracking-tight text-fg">Eatinsta</span>

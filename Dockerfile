@@ -8,7 +8,7 @@
 # NEXT_PUBLIC_SITE_URL into every page's links, previews and robots.txt
 # (next.config.ts -> src/lib/security-headers.ts), so .github/workflows/deploy.yml builds
 # production and qa separately, each with its own --build-arg values, and tags each image with
-# its environment's name. Changing either value means a new build: nothing on the server can.
+# its environment's name. Changing any of the three means a new build: nothing on the server can.
 #
 #   docker build --build-arg NEXT_PUBLIC_API_BASE=https://qa.api.eatinsta.com \
 #                --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=<web client id> \

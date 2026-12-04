@@ -24,14 +24,14 @@
  *
  * The card anatomy is the one already shipped on `/login`, taken in turn from
  * Callvcal_partner_web's login card: a 20px-radius card with the ambient
- * `--elev-3` shadow, a centred mark, a 28px/800 heading at `tracking-[-1px]`,
+ * `--elev-3` shadow, a centred mark (the app's own icon, owner 2026-12-04), a 28px/800 heading at `tracking-[-1px]`,
  * 46px fields with floating labels, and a 46px primary button wearing the
  * `--btn-glow` shadow. Nothing here is a new variant of it.
  */
 
 import * as React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { UtensilsCrossed } from 'lucide-react';
+import { AppIcon } from '@/components/brand/app-icon';
 import { safeNextPath, startSession } from '@/lib/api/client';
 import type { Tokens } from '@/lib/api/types';
 import { describeError } from '@/lib/describe-error';
@@ -98,9 +98,7 @@ function AuthCard() {
   return (
     <div className="w-full max-w-[420px] overflow-hidden rounded-[20px] border border-border bg-surface px-8 py-8 shadow-elev-3">
       <div className="mb-6 flex justify-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-fg shadow-elev-2">
-          <UtensilsCrossed className="size-6" />
-        </span>
+        <AppIcon size={48} className="size-12 rounded-2xl shadow-elev-2" />
       </div>
 
       <h1 className="mb-1 text-center text-[28px] font-[800] leading-tight tracking-[-1px] text-fg">{COPY.heading}</h1>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
 import { HERO } from '@/lib/site/content';
 import { DisplayHeading } from '../display-heading';
+import { SessionLink } from '../session-link';
 import { WhatsAppButton } from '../whatsapp-button';
 
 /** The first screen: the promise, one action, the way back in for pilot owners, and the bill. */
@@ -18,9 +18,9 @@ export function Hero({ figure }: { figure?: ReactNode }) {
         <p className="mt-6 max-w-[33rem] text-[19px] leading-[30px] text-fg-muted">{HERO.lead}</p>
         <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-5">
           <WhatsAppButton />
-          <Link href="/login" className="site-link text-[15px]">
-            {HERO.secondary}
-          </Link>
+          <span className="text-[15px]">
+            <SessionLink look="link" signedOut={HERO.secondary} signedIn={HERO.secondarySignedIn} />
+          </span>
         </div>
       </div>
       {figure ? <div className="min-w-0">{figure}</div> : null}
