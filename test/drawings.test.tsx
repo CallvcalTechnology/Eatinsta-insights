@@ -7,7 +7,7 @@ import { DataReceipt } from '@/components/site/drawings/data-receipt';
 import { KotSplit } from '@/components/site/drawings/kot-split';
 import { PrintedBill } from '@/components/site/drawings/printed-bill';
 import { StaffPin } from '@/components/site/drawings/staff-pin';
-import { DATA_SENT, DATA_STAYS } from '@/lib/site/content';
+import { DATA_AFTER_VERIFY, DATA_CHECK_IN, DATA_NEVER_SENT } from '@/lib/site/content';
 import { SAMPLE_BILL } from '@/lib/site/sample-bill';
 
 describe('the printed bill', () => {
@@ -60,13 +60,17 @@ describe('signing in', () => {
 });
 
 describe('the data receipt', () => {
-  it('itemises what is sent and what stays', () => {
-    render(<DataReceipt sent={DATA_SENT} stays={DATA_STAYS} />);
-    expect(within(screen.getByRole('list', { name: 'Sent to Eatinsta' })).getAllByRole('listitem')).toHaveLength(
-      DATA_SENT.length,
-    );
-    expect(within(screen.getByRole('list', { name: 'Stays on your phone' })).getAllByRole('listitem')).toHaveLength(
-      DATA_STAYS.length,
-    );
+  it('itemises what is sent, and when, and what is never sent', () => {
+    render(<DataReceipt checkIn={DATA_CHECK_IN} afterVerify={DATA_AFTER_VERIFY} neverSent={DATA_NEVER_SENT} />);
+    const list = (name: string) => within(screen.getByRole('list', { name })).getAllByRole('listitem').map((li) => li.textContent);
+    expect(list('A check-in, which you can switch off')).toEqual(DATA_CHECK_IN);
+    expect(list('After you verify, while sending is on')).toEqual(DATA_AFTER_VERIFY);
+    expect(list('Never sent to Eatinsta')).toEqual(DATA_NEVER_SENT);
+  });
+
+  it('never lists the sales as sent before the owner verifies', () => {
+    // Before verifying, only counts of such things leave the phone, never the things themselves.
+    for (const item of DATA_CHECK_IN) if (/bill|payment|void|menu|price|GSTIN/i.test(item)) expect(item).toMatch(/^Counts of /);
+    expect(DATA_AFTER_VERIFY).toEqual(expect.arrayContaining(['Bills, payments and voids', 'Your menu and prices']));
   });
 });

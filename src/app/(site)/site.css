@@ -70,7 +70,7 @@
   font-weight: 650;
   font-size: 1.75rem;
   line-height: 1;
-  color: var(--fg-subtle);
+  color: var(--fg-muted);
 }
 
 /* Questions: native disclosures; the marker turns when one opens (motion that answers a tap). */
@@ -210,7 +210,12 @@
   line-height: 18px;
 }
 
-/* The bill, explained: notes under their lines on a phone, out to the right from sm. */
+/* The bill, explained: notes under their lines, or out to the right on a hairline when the
+   drawing's own column is wide enough (19rem bill + 2.75rem + 9rem note). A container query, not a
+   viewport one: at 1024-1150 px the two-column layout leaves this column narrow. */
+.callouts-frame {
+  container-type: inline-size;
+}
 .callouts {
   width: min(100%, 19rem);
   margin-inline: auto;
@@ -224,7 +229,7 @@
   color: var(--fg-muted);
   text-align: left;
 }
-@media (min-width: 640px) {
+@container (min-width: 31rem) {
   .callouts {
     margin-inline: 0;
   }
@@ -233,9 +238,9 @@
   }
   .callout-note {
     position: absolute;
-    left: calc(100% + 3.5rem);
+    left: calc(100% + 2.75rem);
     top: 50%;
-    width: 10rem;
+    width: 9rem;
     margin: 0;
     transform: translateY(-50%);
     font-size: 13px;
@@ -246,7 +251,7 @@
     position: absolute;
     right: calc(100% + 0.5rem);
     top: 50%;
-    width: 2.75rem;
+    width: 2rem;
     border-top: 1px solid var(--fg-subtle);
   }
 }

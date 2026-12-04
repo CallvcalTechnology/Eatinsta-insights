@@ -1,4 +1,5 @@
 #!/bin/bash
+# From eatinsta-pos-admin 808a6e4 (deploy/server/pull.sh); keep in step.
 set -e
 source "$(dirname "$0")/common.sh"
 

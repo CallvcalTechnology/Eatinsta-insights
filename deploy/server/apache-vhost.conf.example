@@ -1,3 +1,4 @@
+# From eatinsta-pos-admin 808a6e4 (deploy/server/apache-vhost.conf.example), changed for business.eatinsta.com: its domain, port, site and log names; keep the rest in step.
 # Apache site for the EatInsta POS IQ business site. Production: business.eatinsta.com -> 127.0.0.1:4140.
 # For qa use qa.business.eatinsta.com -> 127.0.0.1:4141 and the name eatinsta-pos-qa-business.
 #   sudo cp apache-vhost.conf.example /etc/apache2/sites-available/eatinsta-pos-business.conf

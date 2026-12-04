@@ -1,4 +1,5 @@
 #!/bin/bash
+# From eatinsta-pos-admin 808a6e4 (deploy/server/status.sh); keep in step.
 source "$(dirname "$0")/config.sh"
 
 docker ps -a --filter "name=^${APP_CONTAINER}$" --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'

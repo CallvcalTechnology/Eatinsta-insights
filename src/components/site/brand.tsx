@@ -19,7 +19,7 @@ export function Brand() {
         priority
         className="size-8 rounded-[8px]"
       />
-      <span className="font-display text-[19px] leading-none">{PRODUCT}</span>
+      <span className="font-display whitespace-nowrap text-[17px] leading-none sm:text-[19px]">{PRODUCT}</span>
     </Link>
   );
 }

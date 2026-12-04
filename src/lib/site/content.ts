@@ -14,7 +14,7 @@ export const HERO = {
   secondary: 'Sign in to see your sales',
 } as const;
 
-export type StoryId = 'offline' | 'kitchen' | 'bill' | 'staff' | 'insights' | 'privacy';
+export type StoryId = 'offline' | 'kitchen' | 'bill' | 'staff' | 'insights' | 'privacy' | 'backup';
 
 export interface Story {
   title: string;
@@ -62,23 +62,41 @@ export const STORIES: Record<StoryId, Story> = {
     points: ['Every page says how recent its figures are', 'The app checks that its figures and Eatinsta’s agree'],
   },
   privacy: {
-    title: 'Your customers stay on your phone.',
+    title: 'Your customers’ details stay with you.',
     body: [
+      'Customers’ names, numbers and addresses are never sent to Eatinsta. They stay on the restaurant’s phones and in the backups you make.',
       'Turn sending off whenever you like. You can also have Eatinsta delete the copy it keeps. The bills on your phone are never touched.',
+    ],
+  },
+  backup: {
+    title: 'If the phone is lost.',
+    body: [
+      'Export a backup locked with your own passphrase to wherever you choose, such as Google Drive, and restore it on a new phone. The phone also keeps a locked copy of its own every day.',
+      'A recovery code resets the owner’s PIN.',
     ],
   },
 };
 
-/** The data receipt: what reaches Eatinsta, and what never leaves the phone (design §4). */
-export const DATA_SENT = [
-  'A check-in: store name, contact number, phone model and counts. You can switch it off.',
-  'After you verify: bills, payments and voids',
+/**
+ * The data receipt (design §4): what reaches Eatinsta, and when, and what is never sent. "Never
+ * sent to Eatinsta" is the promise, not "never leaves the phone": customers sync to the staff
+ * phones over Wi-Fi and are in the backups the owner exports.
+ */
+export const DATA_CHECK_IN = [
+  'Activation key, store name and phone model',
+  'Contact number, if you gave one',
+  'Counts of menu items, staff, phones and recent bills',
+];
+
+export const DATA_AFTER_VERIFY = [
+  'The Google account you verified with',
+  'Bills, payments and voids',
   'Your menu and prices',
   'Staff names and roles',
   'Your city and GSTIN',
 ];
 
-export const DATA_STAYS = [
+export const DATA_NEVER_SENT = [
   'Customers’ names, numbers and addresses',
   'What customers owe you',
   'Notes on orders',
@@ -113,12 +131,12 @@ export const QUESTIONS_TITLE = 'Questions owners ask.';
 export const FAQ: { q: string; a: string }[] = [
   {
     q: 'Is there a time limit without internet?',
-    a: 'No. Billing, KOTs, printing and staff phones keep working for as long as the internet is off. Your sales are sent when it comes back.',
+    a: 'No. Billing, KOTs, printing and staff phones keep working for as long as the internet is off. If you send your sales to Eatinsta, they go when it comes back.',
   },
   { q: 'Do I need a computer?', a: 'No. Everything runs on the phone at your counter.' },
   {
     q: 'Which phones does it run on?',
-    a: 'Android phones with Android 7 or newer. There is no iPhone version yet.',
+    a: 'Android phones with Android 7 or newer. It doesn’t run on iPhones.',
   },
   {
     q: 'Which printers work?',
@@ -131,15 +149,11 @@ export const FAQ: { q: string; a: string }[] = [
   { q: 'What does it cost?', a: 'Message us on WhatsApp and we’ll tell you about the pilot.' },
   {
     q: 'Where is my data kept?',
-    a: `On your counter phone. If you verify with Google and leave sending on, your sales also go to Eatinsta, so you can see them on ${INSIGHTS}. Customers’ details never leave the phone.`,
+    a: `On your counter phone, and on the staff phones that join it. If you verify with Google and leave sending on, your sales also go to Eatinsta, so you can see them on ${INSIGHTS}. Customers’ details are never sent to Eatinsta.`,
   },
   {
     q: 'Can I stop sending my sales?',
     a: 'Yes, any time, from the app. You can also have Eatinsta delete the copy it keeps. The bills on your phone stay exactly as they are.',
-  },
-  {
-    q: 'What if I lose the phone?',
-    a: 'Restore your latest backup on a new phone with its passphrase. Export one regularly, to Google Drive or wherever you like; the phone also keeps a locked copy of its own every day. A recovery code resets the owner’s PIN.',
   },
   {
     q: 'Can my staff see the takings?',

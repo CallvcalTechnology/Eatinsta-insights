@@ -1,4 +1,5 @@
 #!/bin/bash
+# From eatinsta-pos-admin 808a6e4 (deploy/server/config.sh), changed for business.eatinsta.com: its folder names, domains, containers, ports and ECR repository; keep the rest in step.
 
 # Everything the scripts need to know: where things are, which image, how much memory.
 #

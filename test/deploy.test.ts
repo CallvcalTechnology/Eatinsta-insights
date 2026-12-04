@@ -1,7 +1,7 @@
 // The deploy kit for business.eatinsta.com (EATINSTA_BUSINESS_SITE_DESIGN §10–§11), copied from
 // the super admin's. These pins keep it pointed at this site: a copy that still names the admin's
 // folder, container or port would roll the wrong thing on the shared server.
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -43,6 +43,14 @@ describe('the deploy kit', () => {
     const workflow = read('.github/workflows/deploy.yml');
     expect(workflow).toMatch(/- name: Production launch check\n\s+if: github\.ref_name == 'production'\n\s+run: npm run check:launch/);
     expect(JSON.parse(read('package.json')).scripts['check:launch']).toBe('LAUNCH_CHECK=1 vitest run test/launch-gate.test.ts');
+  });
+
+  it('says where every server file came from, so drift from the admin’s can be found', () => {
+    const dir = path.resolve(__dirname, '../deploy/server');
+    const files = readdirSync(dir).filter((name) => name !== 'README.md');
+    expect(files.length).toBeGreaterThan(8);
+    for (const name of files)
+      expect(read(`deploy/server/${name}`)).toMatch(new RegExp(`^# From eatinsta-pos-admin [0-9a-f]{7} \\(deploy/server/${name.replace('.', '\\.')}\\)`, 'm'));
   });
 
   it('answers the deploy’s health check', () => {

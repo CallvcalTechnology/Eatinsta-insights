@@ -10,9 +10,9 @@ describe('the header sign-in link', () => {
     expect(screen.getByRole('link', { name: 'Sign in' }).getAttribute('href')).toBe('/login');
   });
 
-  it('offers Eatinsta Insights to an owner who is signed in', () => {
+  it('offers an owner who is signed in their sales, in words short enough for a 320 px header', () => {
     window.localStorage.setItem('ein.accessToken', 'a-token');
     render(<SessionLink />);
-    expect(screen.getByRole('link', { name: 'Open Eatinsta Insights' }).getAttribute('href')).toBe('/overview');
+    expect(screen.getByRole('link', { name: 'Your sales' }).getAttribute('href')).toBe('/overview');
   });
 });

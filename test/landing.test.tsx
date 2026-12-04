@@ -18,7 +18,8 @@ describe('the landing page', () => {
       'The bill your guests expect.',
       'Everyone signs in as themselves.',
       'Today’s sales, from anywhere.',
-      'Your customers stay on your phone.',
+      'Your customers’ details stay with you.',
+      'If the phone is lost.',
       'What you need.',
       'Getting started.',
       'Questions owners ask.',
@@ -43,10 +44,15 @@ describe('the landing page', () => {
     expect(steps.map((s) => s.textContent)).toEqual(STEPS);
   });
 
-  it('tells an owner who loses the phone everything the backup gives them, in one answer', () => {
+  it('answers the phone-only worry in its own section, and only there', () => {
     render(<LandingPage />);
-    const answer = FAQ.find((item) => item.q === 'What if I lose the phone?')!.a;
-    for (const fact of ['passphrase', 'Google Drive', 'every day', 'recovery code']) expect(answer).toContain(fact);
+    const section = document.getElementById('backup')!;
+    for (const fact of ['passphrase', 'Google Drive', 'every day', 'recovery code']) expect(section.textContent).toContain(fact);
+    expect(FAQ.map((item) => item.q)).not.toContain('What if I lose the phone?');
+  });
+
+  it('says sales are sent only when the owner sends them', () => {
+    expect(FAQ.find((item) => item.q === 'Is there a time limit without internet?')!.a).toContain('If you send your sales to Eatinsta');
   });
 
   it('answers every question in its own disclosure', () => {

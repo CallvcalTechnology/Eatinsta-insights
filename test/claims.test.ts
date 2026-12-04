@@ -31,6 +31,8 @@ const BANNED: RegExp[] = [
   /app store/i,
   /only you can see/i, // Eatinsta's admins can see every store's sales
   /\bios\b/i,
+  /never leave/i, // customers sync to staff phones and sit in backups: only "never sent to Eatinsta" is true
+  /\byet\b/i, // no roadmap promises
 ];
 
 function offending(): string[] {

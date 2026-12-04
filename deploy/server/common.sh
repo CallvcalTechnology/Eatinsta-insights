@@ -1,4 +1,5 @@
 #!/bin/bash
+# From eatinsta-pos-admin 808a6e4 (deploy/server/common.sh); keep in step.
 source "$(dirname "${BASH_SOURCE[0]}")/config.sh"
 
 # stop_remove_container <name> [seconds to wait before killing, default 10]

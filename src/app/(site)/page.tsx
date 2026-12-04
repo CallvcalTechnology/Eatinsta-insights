@@ -11,7 +11,7 @@ import { Hero } from '@/components/site/sections/hero';
 import { Needs } from '@/components/site/sections/needs';
 import { Questions } from '@/components/site/sections/questions';
 import { StorySection } from '@/components/site/story-section';
-import { DATA_SENT, DATA_STAYS } from '@/lib/site/content';
+import { DATA_AFTER_VERIFY, DATA_CHECK_IN, DATA_NEVER_SENT } from '@/lib/site/content';
 import { SHARE_IMAGE } from '@/lib/site/share';
 
 const TITLE = 'EatInsta POS IQ: restaurant billing that works without internet';
@@ -45,7 +45,11 @@ export default function LandingPage() {
       <StorySection id="bill" figure={<BillCallouts />} />
       <StorySection id="staff" figure={<StaffPin />} />
       <StorySection id="insights" figure={<SalesPreview />} />
-      <StorySection id="privacy" figure={<DataReceipt sent={DATA_SENT} stays={DATA_STAYS} />} />
+      <StorySection
+        id="privacy"
+        figure={<DataReceipt checkIn={DATA_CHECK_IN} afterVerify={DATA_AFTER_VERIFY} neverSent={DATA_NEVER_SENT} />}
+      />
+      <StorySection id="backup" />
       <Needs />
       <GetStarted />
       <Questions />

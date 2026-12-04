@@ -1,4 +1,5 @@
 #!/bin/bash
+# From eatinsta-pos-admin 808a6e4 (deploy/server/deploy.sh), changed for business.eatinsta.com: "the site" where the admin says "the console"; keep the rest in step.
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 source "$DIR/common.sh"

@@ -1,4 +1,5 @@
 import { SAMPLE_BILL, amount } from '@/lib/site/sample-bill';
+import { BillHead, BillTotals } from './bill-parts';
 import { Paper, PrintCentre, PrintRow, PrintRule, PrinterSlot } from './paper';
 
 /**
@@ -18,9 +19,7 @@ export function PrintedBill({ animate = false }: { animate?: boolean }) {
       </figcaption>
       <div className="bill-window">
         <Paper className="bill-paper" {...(animate ? { 'data-print': '' } : {})}>
-          <PrintCentre strong>{b.restaurant}</PrintCentre>
-          <PrintCentre>GSTIN {b.gstin}</PrintCentre>
-          <PrintCentre>FSSAI {b.fssai}</PrintCentre>
+          <BillHead />
           <PrintRule />
           <PrintRow label={`Bill ${b.billNo}`} value={b.time} />
           <PrintRow label={b.table} value="Dine-in" />
@@ -33,12 +32,7 @@ export function PrintedBill({ animate = false }: { animate?: boolean }) {
             />
           ))}
           <PrintRule />
-          <PrintRow label="Subtotal" value={amount(b.subtotalMinor)} />
-          <PrintRow label={`CGST ${half}%`} value={amount(b.cgstMinor)} />
-          <PrintRow label={`SGST ${half}%`} value={amount(b.sgstMinor)} />
-          <PrintRow label="Round off" value={amount(b.roundOffMinor)} />
-          <PrintRule />
-          <PrintRow strong label="Total" value={`₹${amount(b.totalMinor)}`} />
+          <BillTotals />
           <PrintRow label="Paid by" value={b.paidBy} />
           <PrintRule />
           <PrintCentre>No internet. Saved on this phone.</PrintCentre>
