@@ -311,3 +311,200 @@
 .screen-key--blank {
   background: transparent;
 }
+
+/* ── Motion that explains (design §8): final frame by default, first frame when armed,
+      animated once on play, never under reduced motion. ──────────────────────────────── */
+
+/* The restaurant with the internet off. */
+.dia {
+  overflow: visible;
+}
+.dia-ink {
+  fill: none;
+  stroke: var(--fg);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dia-fill,
+.dia-paper {
+  fill: var(--surface);
+}
+.dia-faint {
+  fill: none;
+  stroke: var(--fg-subtle);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+.dia-off-ring {
+  fill: var(--bg);
+}
+.dia-dashed {
+  stroke-dasharray: 3 4;
+}
+.dia-link {
+  stroke: var(--fg-muted);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+.dia-dot {
+  fill: var(--fg);
+}
+.dia-label {
+  font: 500 11.5px var(--font-geist-sans), ui-sans-serif, sans-serif;
+  fill: var(--fg-muted);
+}
+.dia-order {
+  fill: var(--fg);
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+.dia-net-mid {
+  opacity: 0;
+}
+.dia-ticket {
+  transform-box: view-box;
+}
+[data-motion='armed'] .dia-net-mid {
+  opacity: 1;
+}
+[data-motion='armed'] .dia-net-off {
+  opacity: 0;
+}
+[data-motion='armed'] .dia-ticket {
+  opacity: 0;
+  transform: translateY(14px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='play'] .dia-net-mid {
+    animation: dia-fade-out 500ms ease-out 200ms both;
+  }
+  [data-motion='play'] .dia-net-off {
+    animation: dia-fade-in 400ms ease-out 550ms both;
+  }
+  [data-motion='play'] .dia-order {
+    animation: dia-order 2200ms linear 800ms both;
+  }
+  [data-motion='play'] .dia-ticket {
+    animation: dia-ticket 450ms ease-out 2950ms both;
+  }
+}
+@keyframes dia-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dia-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* Captain's phone -> router -> counter phone (the order), a pause, then -> router -> kitchen. */
+@keyframes dia-order {
+  0% {
+    opacity: 0;
+    transform: translate(284px, 124px);
+  }
+  6% {
+    opacity: 1;
+  }
+  28% {
+    transform: translate(206px, 146px);
+  }
+  32% {
+    transform: translate(160px, 160px);
+  }
+  52% {
+    transform: translate(80px, 200px);
+  }
+  60% {
+    transform: translate(80px, 200px);
+  }
+  78% {
+    transform: translate(160px, 160px);
+  }
+  82% {
+    transform: translate(204px, 160px);
+  }
+  96% {
+    opacity: 1;
+    transform: translate(282px, 224px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(282px, 224px);
+  }
+}
+@keyframes dia-ticket {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Eatinsta Insights, drawn: a plain browser window and the bars Insights draws. */
+.window {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: var(--elev-2);
+}
+.window-bar {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-muted);
+}
+.window-address {
+  padding: 2px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--fg-muted);
+  font-size: 11px;
+}
+.window-tile {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.sales-bar {
+  fill: var(--primary);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.sales-baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+[data-motion='armed'] .sales-bar {
+  transform: scaleY(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='play'] .sales-bar {
+    animation: bar-grow 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 60ms);
+  }
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
