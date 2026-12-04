@@ -17,7 +17,6 @@ line	eslint.config.mjs	eslint.config.mjs
 line	next.config.ts	next.config.ts
 # No platform-admin gate, no ⌘K palette and no role hiding sections; it wraps the store session.
 changed	src/app/(app)/layout.tsx	src/app/(app)/layout.tsx
-whole	src/app/favicon.ico	src/app/favicon.ico
 line	src/app/globals.css	src/app/globals.css
 # Insights' own title and description.
 changed	src/app/layout.tsx	src/app/layout.tsx

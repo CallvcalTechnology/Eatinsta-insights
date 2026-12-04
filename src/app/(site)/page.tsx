@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { BillCallouts } from '@/components/site/drawings/bill-callouts';
 import { DataReceipt } from '@/components/site/drawings/data-receipt';
 import { KotSplit } from '@/components/site/drawings/kot-split';
@@ -11,6 +12,18 @@ import { Needs } from '@/components/site/sections/needs';
 import { Questions } from '@/components/site/sections/questions';
 import { StorySection } from '@/components/site/story-section';
 import { DATA_SENT, DATA_STAYS } from '@/lib/site/content';
+
+const TITLE = 'EatInsta POS IQ: restaurant billing that works without internet';
+const DESCRIPTION =
+  'Bills, KOTs and printing on an Android phone, with no internet and no time limit. Captains’ phones join over your restaurant’s Wi-Fi. See your sales from anywhere.';
+
+/** What a shared link shows, on WhatsApp first of all. */
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', url: '/', siteName: 'EatInsta POS IQ', locale: 'en_IN', title: TITLE, description: DESCRIPTION },
+};
 
 /** The EatInsta POS IQ page, in the order of the design (EATINSTA_BUSINESS_SITE_DESIGN §7). */
 export default function LandingPage() {

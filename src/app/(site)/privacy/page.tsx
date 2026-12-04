@@ -1,5 +1,11 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PRODUCT } from '@/lib/site/content';
+
+export const metadata: Metadata = {
+  title: 'Privacy: EatInsta POS IQ',
+  alternates: { canonical: '/privacy' },
+};
 
 /**
  * Where the privacy policy will live. Until the owner and the lawyer finish it, no draft is
