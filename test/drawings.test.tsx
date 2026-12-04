@@ -1,7 +1,7 @@
 // The landing page's drawings (EATINSTA_BUSINESS_SITE_DESIGN §7–§8): real text, not pictures of
 // text, so they read out, scale, and stay true to the figures in src/lib/site.
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BillCallouts } from '@/components/site/drawings/bill-callouts';
 import { DataReceipt } from '@/components/site/drawings/data-receipt';
 import { KotSplit } from '@/components/site/drawings/kot-split';
@@ -56,6 +56,19 @@ describe('signing in', () => {
   it('asks who is signing in, as the app does', () => {
     render(<StaffPin />);
     expect(screen.getByText('Who is signing in?')).toBeInTheDocument();
+  });
+});
+
+describe('Insights, drawn', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('shows the address the site was built for in its address bar, not another site’s', async () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://qa.insights.example.com/');
+    vi.resetModules();
+    const { SalesPreview } = await import('@/components/site/drawings/sales-preview');
+    const { container } = render(<SalesPreview />);
+    expect(screen.getByText('qa.insights.example.com')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/eatinsta\.com/);
   });
 });
 

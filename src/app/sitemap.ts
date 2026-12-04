@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { SITE_URL, sitemapFor } from '@/lib/site/site-url';
+import { SITE_ENV, SITE_URL, sitemapFor } from '@/lib/site/site-url';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return sitemapFor(SITE_URL);
+  return sitemapFor({ url: SITE_URL, env: SITE_ENV });
 }

@@ -1,6 +1,7 @@
 // The deploy kit for business.eatinsta.com (EATINSTA_BUSINESS_SITE_DESIGN §10–§11), copied from
 // the super admin's. These pins keep it pointed at this site: a copy that still names the admin's
 // folder, container or port would roll the wrong thing on the shared server.
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -12,6 +13,38 @@ const working = (file: string) =>
     .split('\n')
     .filter((line) => !/^\s*#/.test(line))
     .join('\n');
+
+/** Runs a script with nothing of this machine's environment but PATH (and NODE_ENV), plus `env`. */
+function shell(program: 'sh' | 'bash', script: string, { cwd, env = {} }: { cwd?: string; env?: Record<string, string> } = {}) {
+  return spawnSync(program, ['-c', script], {
+    cwd,
+    env: { PATH: process.env.PATH, NODE_ENV: process.env.NODE_ENV, ...env },
+    encoding: 'utf8',
+  });
+}
+
+/** The Dockerfile's build stage, the one that runs `npm run build`. */
+function buildStage(): string {
+  const dockerfile = read('Dockerfile');
+  return dockerfile.slice(dockerfile.indexOf('FROM base AS build'), dockerfile.indexOf('FROM base AS runtime'));
+}
+
+/** The build stage's check of its build args, run as `docker build` runs it: continued lines joined, by sh -c. */
+function checkBuildArgs(args: Record<string, string>) {
+  const run = buildStage()
+    .replace(/\\\n/g, '')
+    .split('\n')
+    .find((line) => line.startsWith('RUN case '));
+  if (!run) throw new Error('the build stage has no RUN that checks its build args');
+  return shell('sh', run.slice('RUN '.length), { env: args });
+}
+
+const QA_BUILD = {
+  NEXT_PUBLIC_API_BASE: 'https://qa.api.eatinsta.com',
+  NEXT_PUBLIC_GOOGLE_CLIENT_ID: 'a-web-client-id',
+  NEXT_PUBLIC_SITE_URL: 'https://qa.insights.example.com',
+  NEXT_PUBLIC_SITE_ENV: 'qa',
+};
 
 describe('the deploy kit', () => {
   it('acts on the business site and never on the super admin', () => {
@@ -30,13 +63,38 @@ describe('the deploy kit', () => {
       expect(working(file)).not.toMatch(/eatinsta-pos(-qa)?-admin|eatinsta[-_]admin|\badmin\.eatinsta\.com|413[01]/);
   });
 
-  it('builds each image for one address, as it does for the API and the Google client', () => {
+  it('builds each image for one environment and one address, and gives both to next build', () => {
     const workflow = read('.github/workflows/deploy.yml');
+    expect(workflow).toContain("BUILD_SITE_ENV: ${{ github.ref_name == 'production' && 'production' || 'qa' }}");
     expect(workflow).toContain(
       "BUILD_SITE_URL: ${{ github.ref_name == 'production' && 'https://business.eatinsta.com' || 'https://qa.business.eatinsta.com' }}",
     );
+    expect(workflow).toContain('NEXT_PUBLIC_SITE_ENV=${{ env.BUILD_SITE_ENV }}');
     expect(workflow).toContain('NEXT_PUBLIC_SITE_URL=${{ env.BUILD_SITE_URL }}');
-    expect(read('Dockerfile')).toMatch(/NEXT_PUBLIC_SITE_URL must be an https:\/\/ URL/);
+    // A build arg reaches `npm run build` only if the stage that runs it declares the arg first.
+    const stage = buildStage();
+    for (const name of ['NEXT_PUBLIC_SITE_ENV', 'NEXT_PUBLIC_SITE_URL']) {
+      expect(stage).toMatch(new RegExp(`^ARG ${name}$`, 'm'));
+      expect(stage.indexOf(`ARG ${name}`)).toBeLessThan(stage.indexOf('npm run build'));
+    }
+  });
+
+  it('refuses to build an image that does not say whether it is production or qa', () => {
+    expect(checkBuildArgs(QA_BUILD).status).toBe(0);
+    expect(checkBuildArgs({ ...QA_BUILD, NEXT_PUBLIC_SITE_ENV: 'production' }).status).toBe(0);
+    for (const env of ['', 'prod', 'staging', 'Production']) {
+      const result = checkBuildArgs({ ...QA_BUILD, NEXT_PUBLIC_SITE_ENV: env });
+      expect(result.status, `NEXT_PUBLIC_SITE_ENV=${env}`).toBe(1);
+      expect(result.stderr).toContain(`NEXT_PUBLIC_SITE_ENV must be production or qa, got '${env}'`);
+    }
+  });
+
+  it('refuses to build an image with no https address of its own', () => {
+    for (const url of ['', 'http://localhost:3320']) {
+      const result = checkBuildArgs({ ...QA_BUILD, NEXT_PUBLIC_SITE_URL: url });
+      expect(result.status, `NEXT_PUBLIC_SITE_URL=${url}`).toBe(1);
+      expect(result.stderr).toContain(`NEXT_PUBLIC_SITE_URL must be an https:// URL, got '${url}'`);
+    }
   });
 
   it('refuses a production build while anything still blocks the public launch', () => {

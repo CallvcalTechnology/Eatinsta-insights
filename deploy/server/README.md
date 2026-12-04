@@ -25,9 +25,10 @@ phones, backup) are people's work and are not automated; do them before pushing 
 
 ## One image per environment
 
-`next build` compiles the API origin, the Google client ID and this site's own address into the browser bundle, the
-Content-Security-Policy and every page's links, so production and qa are **different images**, built from their own
-branch with their own values (`.github/workflows/deploy.yml`, `env:`). Their tags carry the environment's name:
+`next build` compiles the API origin, the Google client ID, this site's own address and its environment (production or
+qa) into the browser bundle, the Content-Security-Policy, every page's links and robots.txt, so production and qa are
+**different images**, built from their own branch with their own values (`.github/workflows/deploy.yml`, `env:`). Only
+the production image is offered to search engines; qa's asks them to read nothing. Their tags carry the environment's name:
 `production-<git sha>` and `latest`, `qa-<git sha>` and `qa`. `config.sh` refuses to run the other environment's tag,
 which would point this site at the other API. There is nothing to configure on the server: `.env` is optional and cannot
 change any of those values (`.env.example` says why).

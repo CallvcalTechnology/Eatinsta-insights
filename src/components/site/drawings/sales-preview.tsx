@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { hourLabel } from '@/lib/analytics/format';
+import { SITE_HOST } from '@/lib/site/site-url';
 import { PlayWhenVisible } from '../play-when-visible';
 
 /**
@@ -41,7 +42,7 @@ export function SalesPreview() {
       </figcaption>
       <div className="window" aria-hidden="true">
         <div className="window-bar">
-          <span className="window-address">business.eatinsta.com</span>
+          <span className="window-address">{SITE_HOST}</span>
         </div>
         <div className="p-5">
           <div className="flex items-baseline justify-between gap-3">

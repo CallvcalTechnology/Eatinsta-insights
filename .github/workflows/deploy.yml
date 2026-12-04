@@ -7,10 +7,10 @@
 #   typecheck   image -> ECR                 copy deploy/server/*.sh to the server, run ./deploy.sh
 #   lint, tests (<env>-<sha> + latest|qa)    (pull -> restart -> /healthz -> prune)
 #
-# One image per environment: `next build` compiles BUILD_API_BASE, BUILD_GOOGLE_CLIENT_ID and
-# BUILD_SITE_URL below into the bundle, the Content-Security-Policy and the pages' links, so each
-# branch builds its own image and tags it with its environment's name; deploy/server/config.sh
-# refuses the other one's tags.
+# One image per environment: `next build` compiles BUILD_API_BASE, BUILD_GOOGLE_CLIENT_ID,
+# BUILD_SITE_URL and BUILD_SITE_ENV below into the bundle, the Content-Security-Policy, the pages'
+# links and robots.txt, so each branch builds its own image and tags it with its environment's
+# name; deploy/server/config.sh refuses the other one's tags.
 #
 # deploy.sh is run pinned to the image THIS run built, so a second push landing mid-run cannot
 # change what ships. If the new site does not answer /healthz, deploy.sh puts the previous one
@@ -51,10 +51,13 @@ env:
   DEPLOY_DIR: ${{ github.ref_name == 'production' && '/var/www/eatinsta_pos/business' || '/var/www/eatinsta_pos_qa/business' }}
   TAG_PREFIX: ${{ github.ref_name == 'production' && 'production' || 'qa' }}
   STREAM_TAG: ${{ github.ref_name == 'production' && 'latest' || 'qa' }}
-  # Compiled into the image. Public values: every page the site serves carries all three.
+  # Compiled into the image. Public values: every page the site serves carries the first three;
+  # the fourth decides whether robots.txt and the sitemap offer the site to search engines
+  # (production only, src/lib/site/site-url.ts).
   BUILD_API_BASE: ${{ github.ref_name == 'production' && 'https://api.eatinsta.com' || 'https://qa.api.eatinsta.com' }}
   BUILD_SITE_URL: ${{ github.ref_name == 'production' && 'https://business.eatinsta.com' || 'https://qa.business.eatinsta.com' }}
   BUILD_GOOGLE_CLIENT_ID: 630930882552-tuo5s1ll6rq0e8udsmiibn1u722jl93s.apps.googleusercontent.com
+  BUILD_SITE_ENV: ${{ github.ref_name == 'production' && 'production' || 'qa' }}
 
 jobs:
   check:
@@ -127,6 +130,7 @@ jobs:
             NEXT_PUBLIC_API_BASE=${{ env.BUILD_API_BASE }}
             NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ env.BUILD_GOOGLE_CLIENT_ID }}
             NEXT_PUBLIC_SITE_URL=${{ env.BUILD_SITE_URL }}
+            NEXT_PUBLIC_SITE_ENV=${{ env.BUILD_SITE_ENV }}
           tags: |
             ${{ steps.image.outputs.sha }}
             ${{ steps.image.outputs.stream }}

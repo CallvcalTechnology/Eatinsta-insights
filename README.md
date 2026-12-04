@@ -53,14 +53,16 @@ are copied from eatinsta-pos-admin and pos-business (see `PROVENANCE.md` and
 
 ## Settings
 
-Copy `.env.example` to `.env.local`. All three are read at build time, so
-rebuild after a change. None is a secret: all end up in the browser.
+Copy `.env.example` to `.env.local`. All four are read at build time, so
+rebuild after a change. None is a secret: each ends up in the browser or in
+robots.txt.
 
 | Name | Default | Meaning |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE` | `http://localhost:4210` | pos-backend |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | empty (no way in: the card says so) | the Web OAuth client, as pos-backend's `GOOGLE_CLIENT_ID`; its authorised JavaScript origins must include `http://localhost:3320` and `http://localhost:3321` |
-| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3320` | this site's own address, for links, previews, robots.txt and the sitemap; only `https://business.eatinsta.com` is offered to search engines |
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3320` | this site's own address, for links, previews, the address drawn in the picture of Insights, robots.txt and the sitemap |
+| `NEXT_PUBLIC_SITE_ENV` | empty (a developer's machine) | `production` or `qa`, which the deploy sets per branch; only a production build at an `https://` address is offered to search engines (`src/lib/site/site-url.ts`) |
 
 ## Deploy
 

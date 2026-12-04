@@ -1,18 +1,21 @@
 # From eatinsta-pos-admin 808a6e4 (Dockerfile), changed for business.eatinsta.com: the site's own
-# address is compiled in too.
+# address and its environment are compiled in too.
 # EatInsta POS IQ's business site (the landing page and Eatinsta Insights): Next.js 16, served by
 # its standalone server.
 #
 # ONE IMAGE BELONGS TO ONE ENVIRONMENT. `next build` compiles NEXT_PUBLIC_API_BASE and
-# NEXT_PUBLIC_GOOGLE_CLIENT_ID into the browser bundle and into the Content-Security-Policy, and
-# NEXT_PUBLIC_SITE_URL into every page's links, previews and robots.txt
-# (next.config.ts -> src/lib/security-headers.ts), so .github/workflows/deploy.yml builds
-# production and qa separately, each with its own --build-arg values, and tags each image with
-# its environment's name. Changing any of the three means a new build: nothing on the server can.
+# NEXT_PUBLIC_GOOGLE_CLIENT_ID into the browser bundle and into the Content-Security-Policy,
+# NEXT_PUBLIC_SITE_URL into every page's links, previews and robots.txt, and NEXT_PUBLIC_SITE_ENV
+# (production or qa) into what robots.txt and the sitemap offer search engines
+# (next.config.ts -> src/lib/security-headers.ts, src/lib/site/site-url.ts), so
+# .github/workflows/deploy.yml builds production and qa separately, each with its own
+# --build-arg values, and tags each image with its environment's name. Changing any of the four
+# means a new build: nothing on the server can.
 #
 #   docker build --build-arg NEXT_PUBLIC_API_BASE=https://qa.api.eatinsta.com \
 #                --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=<web client id> \
-#                --build-arg NEXT_PUBLIC_SITE_URL=https://qa.business.eatinsta.com -t eatinsta-business .
+#                --build-arg NEXT_PUBLIC_SITE_URL=https://qa.business.eatinsta.com \
+#                --build-arg NEXT_PUBLIC_SITE_ENV=qa -t eatinsta-business .
 
 FROM node:22-slim AS base
 WORKDIR /app
@@ -26,9 +29,11 @@ FROM base AS build
 ARG NEXT_PUBLIC_API_BASE
 ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID
 ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SITE_ENV
 # An image that calls localhost, or has no Google button, cannot sign anyone in: refuse to build
 # it rather than ship it. (src/lib/api/client.ts falls back to localhost:4210 when unset.) Nor one
-# with no address of its own: its links, previews and robots.txt would all name localhost.
+# with no address of its own: its links, previews and robots.txt would all name localhost. Nor one
+# that does not say which environment it is: production would ask search engines to read nothing.
 RUN case "$NEXT_PUBLIC_API_BASE" in \
       https://*) ;; \
       *) echo "NEXT_PUBLIC_API_BASE must be an https:// URL, got '$NEXT_PUBLIC_API_BASE'" >&2; exit 1 ;; \
@@ -36,6 +41,10 @@ RUN case "$NEXT_PUBLIC_API_BASE" in \
     case "$NEXT_PUBLIC_SITE_URL" in \
       https://*) ;; \
       *) echo "NEXT_PUBLIC_SITE_URL must be an https:// URL, got '$NEXT_PUBLIC_SITE_URL'" >&2; exit 1 ;; \
+    esac; \
+    case "$NEXT_PUBLIC_SITE_ENV" in \
+      production|qa) ;; \
+      *) echo "NEXT_PUBLIC_SITE_ENV must be production or qa, got '$NEXT_PUBLIC_SITE_ENV'" >&2; exit 1 ;; \
     esac; \
     if [ -z "$NEXT_PUBLIC_GOOGLE_CLIENT_ID" ]; then \
       echo "NEXT_PUBLIC_GOOGLE_CLIENT_ID is required: Google is the only way in (O2-R1)" >&2; exit 1; \
