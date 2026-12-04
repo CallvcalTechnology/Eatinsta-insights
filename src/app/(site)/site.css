@@ -104,3 +104,210 @@
     transition: none;
   }
 }
+
+/* ── Printed paper (bill, KOTs, data receipt) ─────────────────────────────────────────────── */
+.paper {
+  position: relative;
+  isolation: isolate;
+  padding: 24px 20px 18px;
+  color: var(--fg);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.paper-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: drop-shadow(0 1px 1px rgb(28 25 23 / 0.08)) drop-shadow(0 10px 22px rgb(28 25 23 / 0.07));
+}
+.paper-sheet {
+  position: absolute;
+  inset: 0;
+  background: var(--surface);
+}
+.paper-rule {
+  margin: 9px 0;
+  border: 0;
+  border-top: 1px dashed var(--border-strong);
+}
+.paper-strong {
+  font-weight: 700;
+}
+
+/* The top of a thermal printer; the paper goes in behind its front lip. */
+.printer {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  border-radius: 12px 12px 16px 16px;
+  background: var(--surface-inverse);
+}
+.printer::before {
+  content: '';
+  position: absolute;
+  inset-inline: 7%;
+  top: 6px;
+  height: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--surface-inverse) 55%, black);
+}
+.printer--small {
+  height: 18px;
+  border-radius: 9px 9px 12px 12px;
+}
+.printer--small::before {
+  top: 4px;
+  height: 2px;
+}
+
+/* The hero's bill: the window clips at the slot, so the paper seems to come out of it. */
+.bill {
+  width: min(100%, 22rem);
+  margin-inline: auto;
+}
+.bill-window {
+  overflow: hidden;
+  margin-bottom: -7px;
+  padding: 30px 16px 0;
+}
+.bill-paper {
+  padding-bottom: 24px;
+}
+@media (max-width: 639px) {
+  .bill-paper {
+    font-size: 12px;
+    line-height: 19px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bill-paper[data-print] {
+    animation: bill-print 2.4s steps(18, jump-end) 0.35s both;
+  }
+}
+@keyframes bill-print {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Kitchen tickets: the same paper, smaller. */
+.kot {
+  min-width: 0;
+}
+.kot-window {
+  overflow: hidden;
+  margin-bottom: -5px;
+  padding: 22px 8px 0;
+}
+.kot-paper {
+  padding: 22px 12px 16px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+/* The bill, explained: notes under their lines on a phone, out to the right from sm. */
+.callouts {
+  width: min(100%, 19rem);
+  margin-inline: auto;
+}
+.callout-note {
+  display: block;
+  margin: 1px 0 7px;
+  font-family: var(--font-geist-sans), ui-sans-serif, sans-serif;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fg-muted);
+  text-align: left;
+}
+@media (min-width: 640px) {
+  .callouts {
+    margin-inline: 0;
+  }
+  .callout {
+    position: relative;
+  }
+  .callout-note {
+    position: absolute;
+    left: calc(100% + 3.5rem);
+    top: 50%;
+    width: 10rem;
+    margin: 0;
+    transform: translateY(-50%);
+    font-size: 13px;
+    line-height: 18px;
+  }
+  .callout-note::before {
+    content: '';
+    position: absolute;
+    right: calc(100% + 0.5rem);
+    top: 50%;
+    width: 2.75rem;
+    border-top: 1px solid var(--fg-subtle);
+  }
+}
+
+/* The data receipt prints a little smaller: it has the most to say. */
+.data-receipt {
+  font-size: 12.5px;
+  line-height: 19px;
+}
+
+/* A drawn phone screen (signing in): ink and pencil only, nothing to press. */
+.screen {
+  padding: 20px 18px 18px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--elev-1);
+}
+.screen-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.screen-tile--picked {
+  border-color: var(--fg);
+}
+.screen-avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--fg);
+  font-size: 11px;
+  font-weight: 600;
+}
+.screen-pin {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--fg-muted);
+  border-radius: 999px;
+}
+.screen-pin--filled {
+  border-color: var(--fg);
+  background: var(--fg);
+}
+.screen-key {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+  color: var(--fg);
+  font-size: 16px;
+  font-weight: 500;
+}
+.screen-key--blank {
+  background: transparent;
+}

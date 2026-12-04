@@ -8,7 +8,7 @@ export function Hero({ figure }: { figure?: ReactNode }) {
   return (
     <section
       aria-labelledby="hero-title"
-      className="site-wrap grid gap-12 pb-16 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 lg:pb-24"
+      className="site-wrap grid gap-12 pb-16 pt-6 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16 lg:pb-12"
     >
       <div className="max-w-[36rem] lg:pt-12">
         <h1
