@@ -18,7 +18,7 @@ export const ensureStatic = 'navigation';
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`${display.variable} min-h-full bg-bg text-fg`}>
+    <div className={`${display.variable} site-root min-h-full bg-bg text-fg`}>
       <a
         href="#main"
         className="sr-only rounded-[8px] bg-surface px-4 py-2 font-semibold text-fg focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-10"

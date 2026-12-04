@@ -2,6 +2,19 @@
    super admin's and stays untouched; whatever only these pages need lives here, in the site's
    own tokens. */
 
+/* The page scrolls. globals.css (the console's, a copy of the super admin's) pins html and body
+   to the window and hides body overflow, because the console scrolls one region inside its shell.
+   These pages scroll the document instead, so the phone's address bar can tuck away and Back
+   returns to the same place. Scoped by :has(), the console never sees it, even after a client-side
+   move from here to /login. */
+html:has(.site-root),
+body:has(.site-root) {
+  height: auto;
+}
+body:has(.site-root) {
+  overflow: visible;
+}
+
 /* One left edge down the whole page. */
 .site-wrap {
   margin-inline: auto;
