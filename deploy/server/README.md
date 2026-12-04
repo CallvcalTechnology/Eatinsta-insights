@@ -66,7 +66,12 @@ by its tag. The ECR repository, `eatinsta-insights`, is created by the workflow'
    `eatinsta-pos-qa-insights`). Check that the port is still free first: `ss -ltn | grep 414`.
 
    ```bash
-   mkdir -p /var/www/eatinsta_pos/insights && cd /var/www/eatinsta_pos/insights
+   # From a checkout of this repo on your machine: the folder, and the example the next lines use
+   # (the first deploy brings the scripts).
+   ssh ubuntu@13.205.83.22 "mkdir -p /var/www/eatinsta_pos/insights" &&
+     scp deploy/server/apache-vhost.conf.example deploy/server/.env.example ubuntu@13.205.83.22:/var/www/eatinsta_pos/insights/
+   # Then on the server:
+   cd /var/www/eatinsta_pos/insights
    sudo cp apache-vhost.conf.example /etc/apache2/sites-available/eatinsta-pos-insights.conf
    sudo a2ensite eatinsta-pos-insights && sudo apache2ctl configtest && sudo systemctl reload apache2
    sudo certbot --apache -d [INSIGHTS DOMAIN] --redirect
