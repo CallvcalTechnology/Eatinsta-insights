@@ -14,7 +14,7 @@ export const HERO = {
   secondary: 'Sign in to see your sales',
 } as const;
 
-export type StoryId = 'offline' | 'kitchen' | 'bill' | 'staff' | 'insights' | 'privacy' | 'backup';
+export type StoryId = 'offline' | 'kitchen' | 'bill' | 'staff' | 'insights' | 'privacy';
 
 export interface Story {
   title: string;
@@ -65,13 +65,6 @@ export const STORIES: Record<StoryId, Story> = {
     title: 'Your customers stay on your phone.',
     body: [
       'Turn sending off whenever you like. You can also have Eatinsta delete the copy it keeps. The bills on your phone are never touched.',
-    ],
-  },
-  backup: {
-    title: 'If the phone is lost.',
-    body: [
-      'Export a backup locked with your own passphrase to wherever you choose, such as Google Drive, and restore it on a new phone. The phone also keeps a locked copy of its own every day.',
-      'A recovery code resets the owner’s PIN.',
     ],
   },
 };
@@ -146,7 +139,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'What if I lose the phone?',
-    a: 'Restore your latest exported backup on a new phone with its passphrase. Export one regularly, and keep the passphrase somewhere safe.',
+    a: 'Restore your latest backup on a new phone with its passphrase. Export one regularly, to Google Drive or wherever you like; the phone also keeps a locked copy of its own every day. A recovery code resets the owner’s PIN.',
   },
   {
     q: 'Can my staff see the takings?',

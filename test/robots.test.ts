@@ -1,6 +1,6 @@
 // What search engines may read (EATINSTA_BUSINESS_SITE_DESIGN §9): the public pages, and only on
 // the production address. The console's pages are behind sign-in and are never offered.
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { metadata } from '@/app/(site)/page';
@@ -46,5 +46,12 @@ describe('the page as a shared link', () => {
   it('names the product and the promise', () => {
     expect(metadata.title).toBe('EatInsta POS IQ: restaurant billing that works without internet');
     expect(metadata.description).toMatch(/no internet and no time limit/);
+  });
+
+  it('shows the hero as its preview picture, which a WhatsApp link needs', () => {
+    expect(metadata.openGraph?.images).toEqual([
+      expect.objectContaining({ url: '/share/eatinsta-pos-iq.jpg', width: 1200, height: 630, alt: expect.any(String) }),
+    ]);
+    expect(existsSync(path.resolve(__dirname, '../public/share/eatinsta-pos-iq.jpg'))).toBe(true);
   });
 });

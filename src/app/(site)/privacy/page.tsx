@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PRODUCT } from '@/lib/site/content';
+import { SHARE_IMAGE } from '@/lib/site/share';
 
 export const metadata: Metadata = {
   title: 'Privacy: EatInsta POS IQ',
   alternates: { canonical: '/privacy' },
+  openGraph: { type: 'website', url: '/privacy', siteName: 'EatInsta POS IQ', images: [SHARE_IMAGE] },
 };
 
 /**

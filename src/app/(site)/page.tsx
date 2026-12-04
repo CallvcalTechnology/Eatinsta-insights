@@ -12,6 +12,7 @@ import { Needs } from '@/components/site/sections/needs';
 import { Questions } from '@/components/site/sections/questions';
 import { StorySection } from '@/components/site/story-section';
 import { DATA_SENT, DATA_STAYS } from '@/lib/site/content';
+import { SHARE_IMAGE } from '@/lib/site/share';
 
 const TITLE = 'EatInsta POS IQ: restaurant billing that works without internet';
 const DESCRIPTION =
@@ -22,7 +23,16 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: '/' },
-  openGraph: { type: 'website', url: '/', siteName: 'EatInsta POS IQ', locale: 'en_IN', title: TITLE, description: DESCRIPTION },
+  openGraph: {
+    type: 'website',
+    url: '/',
+    siteName: 'EatInsta POS IQ',
+    locale: 'en_IN',
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [SHARE_IMAGE],
+  },
+  twitter: { card: 'summary_large_image' },
 };
 
 /** The EatInsta POS IQ page, in the order of the design (EATINSTA_BUSINESS_SITE_DESIGN §7). */
@@ -36,7 +46,6 @@ export default function LandingPage() {
       <StorySection id="staff" figure={<StaffPin />} />
       <StorySection id="insights" figure={<SalesPreview />} />
       <StorySection id="privacy" figure={<DataReceipt sent={DATA_SENT} stays={DATA_STAYS} />} />
-      <StorySection id="backup" />
       <Needs />
       <GetStarted />
       <Questions />

@@ -19,7 +19,6 @@ describe('the landing page', () => {
       'Everyone signs in as themselves.',
       'Today’s sales, from anywhere.',
       'Your customers stay on your phone.',
-      'If the phone is lost.',
       'What you need.',
       'Getting started.',
       'Questions owners ask.',
@@ -42,6 +41,12 @@ describe('the landing page', () => {
     render(<LandingPage />);
     const steps = within(document.getElementById('get-started')!).getAllByRole('listitem');
     expect(steps.map((s) => s.textContent)).toEqual(STEPS);
+  });
+
+  it('tells an owner who loses the phone everything the backup gives them, in one answer', () => {
+    render(<LandingPage />);
+    const answer = FAQ.find((item) => item.q === 'What if I lose the phone?')!.a;
+    for (const fact of ['passphrase', 'Google Drive', 'every day', 'recovery code']) expect(answer).toContain(fact);
   });
 
   it('answers every question in its own disclosure', () => {
